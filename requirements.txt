@@ -1,0 +1,3 @@
+# Placeholder for optional automation tooling
+snowflake-connector-python>=3.0.0
+

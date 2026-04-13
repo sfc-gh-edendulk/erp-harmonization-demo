@@ -1,0 +1,9 @@
+name: alpine-iced-bakes-demo
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - snowflake-connector-python>=3.0.0
+

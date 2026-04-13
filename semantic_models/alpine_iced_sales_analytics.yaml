@@ -1,0 +1,388 @@
+name: alpine_iced_sales_analytics
+description: >
+  Semantic model for Alpine Iced Bakes sales analytics across harmonized ERP systems.
+  Enables natural language queries for revenue, customer, and product analysis.
+  
+  Business Context:
+  - Alpine Iced Bakes operates two regional ERP systems (ECC1 for Southern Europe, ECC2 for Northern Europe)
+  - Data is harmonized in the INTEGRATION layer with deduplicated customers and materials
+  - This model provides a unified view for analytics and BI tools
+  
+  Use Cases:
+  - Revenue analysis by time, geography, customer segment, and product
+  - Customer behavior and segmentation analysis
+  - Product performance and pricing analysis
+  - Cross-system harmonization validation
+
+database: ALPINE_ICED
+schema: CONSUMPTION
+
+tables:
+  - name: INTEGRATION.FACT_SALES
+    alias: sales
+    description: >
+      Harmonized sales order facts from both ERP systems (ECC1 and ECC2).
+      Each row represents one sales order line item with standardized amounts in EUR.
+    
+  - name: INTEGRATION.DIM_CUSTOMER
+    alias: customer
+    description: >
+      Deduplicated customer dimension harmonized across both ERP systems.
+      Customers found in both systems are merged based on name and country matching.
+    
+  - name: INTEGRATION.DIM_MATERIAL
+    alias: material
+    description: >
+      Deduplicated material/product dimension harmonized across both ERP systems.
+      Products found in both systems are merged based on description and plant matching.
+
+relationships:
+  - from: sales.CUSTOMER_KEY
+    to: customer.CUSTOMER_KEY
+    type: many_to_one
+    description: Each sales order line belongs to one customer
+    
+  - from: sales.MATERIAL_KEY
+    to: material.MATERIAL_KEY
+    type: many_to_one
+    description: Each sales order line contains one product/material
+
+dimensions:
+  # ========== TIME DIMENSIONS ==========
+  - name: Order Date
+    expr: sales.ORDER_DATE
+    data_type: DATE
+    description: Date when the sales order was placed
+    sample_values: ['2024-01-15', '2024-02-28', '2024-12-01']
+    
+  - name: Order Year
+    expr: YEAR(sales.ORDER_DATE)
+    data_type: NUMBER
+    description: Calendar year of the sales order
+    sample_values: [2022, 2023, 2024]
+    
+  - name: Order Quarter
+    expr: QUARTER(sales.ORDER_DATE)
+    data_type: NUMBER
+    description: Quarter of the year (1=Jan-Mar, 2=Apr-Jun, 3=Jul-Sep, 4=Oct-Dec)
+    sample_values: [1, 2, 3, 4]
+    
+  - name: Order Month
+    expr: MONTH(sales.ORDER_DATE)
+    data_type: NUMBER
+    description: Month number (1=January, 12=December)
+    sample_values: [1, 6, 12]
+    
+  - name: Order Month Name
+    expr: MONTHNAME(sales.ORDER_DATE)
+    data_type: STRING
+    description: Full month name in English
+    sample_values: ['January', 'June', 'December']
+    
+  - name: Order Day of Week
+    expr: DAYOFWEEK(sales.ORDER_DATE)
+    data_type: NUMBER
+    description: Day of week (0=Sunday, 1=Monday, ..., 6=Saturday)
+    sample_values: [0, 3, 6]
+    
+  - name: Order Week of Year
+    expr: WEEKOFYEAR(sales.ORDER_DATE)
+    data_type: NUMBER
+    description: ISO week number (1-53)
+    sample_values: [1, 26, 52]
+
+  # ========== GEOGRAPHIC DIMENSIONS ==========
+  - name: Country
+    expr: sales.COUNTRY
+    data_type: STRING
+    description: >
+      ISO 2-letter country code where the sale occurred.
+      ECC1 covers: FR, BE, ES, IT (Southern Europe)
+      ECC2 covers: DE, NL, UK, AT (Northern Europe)
+    sample_values: ['FR', 'DE', 'UK', 'IT', 'ES', 'BE', 'NL', 'AT']
+    
+  - name: Customer Country
+    expr: customer.COUNTRY
+    data_type: STRING
+    description: Country where the customer is registered
+    sample_values: ['FR', 'DE', 'UK', 'IT', 'ES', 'BE', 'NL', 'AT']
+    
+  - name: Region
+    expr: >
+      CASE 
+        WHEN sales.COUNTRY IN ('FR', 'BE', 'ES', 'IT') THEN 'Southern Europe'
+        WHEN sales.COUNTRY IN ('DE', 'NL', 'UK', 'AT') THEN 'Northern Europe'
+        ELSE 'Other'
+      END
+    data_type: STRING
+    description: Geographic region grouping (Southern Europe = ECC1, Northern Europe = ECC2)
+    sample_values: ['Southern Europe', 'Northern Europe']
+
+  # ========== CUSTOMER DIMENSIONS ==========
+  - name: Customer Name
+    expr: customer.CUSTOMER_NAME
+    data_type: STRING
+    description: Name of the customer organization
+    sample_values: ['Patisserie Lumiere', 'Berlin Bakery Supplies', 'Brussels Gourmet Stores']
+    
+  - name: Customer Segment
+    expr: customer.SEGMENT
+    data_type: STRING
+    description: >
+      Customer business segment:
+      - RETAIL: Retail stores and chains
+      - WHOLESALE: Wholesale distributors
+      - HORECA: Hotels, Restaurants, Catering
+      - ONLINE: E-commerce customers
+      - TRAVEL: Airport/travel retail
+    sample_values: ['RETAIL', 'WHOLESALE', 'HORECA', 'ONLINE', 'TRAVEL']
+    
+  - name: Is Active Customer
+    expr: customer.IS_ACTIVE
+    data_type: BOOLEAN
+    description: Whether the customer is currently active (TRUE) or inactive (FALSE)
+    sample_values: [true, false]
+    
+  - name: Customer Source Systems
+    expr: customer.SOURCE_SYSTEMS
+    data_type: STRING
+    description: >
+      Which ERP system(s) the customer exists in:
+      - ECC1: Only in Southern Europe system
+      - ECC2: Only in Northern Europe system
+      - ECC1+ECC2: Found in both systems (harmonized/deduplicated)
+    sample_values: ['ECC1', 'ECC2', 'ECC1+ECC2']
+
+  # ========== PRODUCT DIMENSIONS ==========
+  - name: Product Description
+    expr: material.DESCRIPTION
+    data_type: STRING
+    description: Full description of the material/product
+    sample_values: ['Chocolate Chip Cookies Premium', 'Vanilla Wafers Classic', 'Almond Biscuits Deluxe']
+    
+  - name: Product Group
+    expr: material.PRODUCT_GROUP
+    data_type: STRING
+    description: High-level product category
+    sample_values: ['Biscuits', 'Cookies', 'Wafers', 'Crackers', 'Seasonal', 'Organic']
+    
+  - name: Unit of Measure
+    expr: material.BASE_UOM
+    data_type: STRING
+    description: Base unit of measure for the product
+    sample_values: ['KG', 'PACK', 'CASE', 'UNIT']
+
+  # ========== SOURCE SYSTEM DIMENSIONS ==========
+  - name: Source System
+    expr: sales.SOURCE_SYSTEM
+    data_type: STRING
+    description: >
+      Which ERP system generated this sales order:
+      - ECC1: Southern Europe (France, Belgium, Spain, Italy)
+      - ECC2: Northern Europe (Germany, Netherlands, UK, Austria)
+    sample_values: ['ECC1', 'ECC2']
+    
+  - name: Source Document ID
+    expr: sales.SOURCE_DOC_ID
+    data_type: STRING
+    description: Original sales order document ID from the source ERP system
+    sample_values: ['SO20240115FR1234', 'V20240115DE5678']
+
+metrics:
+  # ========== REVENUE METRICS ==========
+  - name: Total Revenue
+    expr: SUM(sales.AMOUNT_EUR)
+    data_type: NUMBER
+    description: Total sales revenue in EUR (all amounts standardized to EUR)
+    format: currency
+    currency: EUR
+    
+  - name: Average Order Value
+    expr: AVG(sales.AMOUNT_EUR)
+    data_type: NUMBER
+    description: Average revenue per order line in EUR
+    format: currency
+    currency: EUR
+    
+  - name: Minimum Order Value
+    expr: MIN(sales.AMOUNT_EUR)
+    data_type: NUMBER
+    description: Smallest order line value in EUR
+    format: currency
+    currency: EUR
+    
+  - name: Maximum Order Value
+    expr: MAX(sales.AMOUNT_EUR)
+    data_type: NUMBER
+    description: Largest order line value in EUR
+    format: currency
+    currency: EUR
+    
+  - name: Median Revenue
+    expr: MEDIAN(sales.AMOUNT_EUR)
+    data_type: NUMBER
+    description: Median revenue per order line in EUR (less sensitive to outliers)
+    format: currency
+    currency: EUR
+
+  # ========== VOLUME METRICS ==========
+  - name: Total Quantity
+    expr: SUM(sales.QTY)
+    data_type: NUMBER
+    description: Total quantity of products sold (units vary by product)
+    format: number
+    
+  - name: Average Quantity
+    expr: AVG(sales.QTY)
+    data_type: NUMBER
+    description: Average quantity per order line
+    format: number
+
+  # ========== COUNT METRICS ==========
+  - name: Order Count
+    expr: COUNT(*)
+    data_type: NUMBER
+    description: Total number of order lines (each line is one product on one order)
+    format: number
+    
+  - name: Unique Customers
+    expr: COUNT(DISTINCT sales.CUSTOMER_KEY)
+    data_type: NUMBER
+    description: Number of distinct customers who placed orders
+    format: number
+    
+  - name: Unique Products
+    expr: COUNT(DISTINCT sales.MATERIAL_KEY)
+    data_type: NUMBER
+    description: Number of distinct products sold
+    format: number
+    
+  - name: Countries Served
+    expr: COUNT(DISTINCT sales.COUNTRY)
+    data_type: NUMBER
+    description: Number of unique countries with sales
+    format: number
+    
+  - name: Cross-System Customers
+    expr: COUNT(DISTINCT CASE WHEN customer.SOURCE_SYSTEMS = 'ECC1+ECC2' THEN sales.CUSTOMER_KEY END)
+    data_type: NUMBER
+    description: >
+      Number of customers present in both ERP systems (successfully harmonized).
+      This metric shows the effectiveness of the cross-system deduplication.
+    format: number
+
+  # ========== CALCULATED METRICS ==========
+  - name: Average Price Per Unit
+    expr: SUM(sales.AMOUNT_EUR) / NULLIF(SUM(sales.QTY), 0)
+    data_type: NUMBER
+    description: Average price per unit sold (EUR per unit, weighted by volume)
+    format: currency
+    currency: EUR
+    
+  - name: Revenue Per Customer
+    expr: SUM(sales.AMOUNT_EUR) / NULLIF(COUNT(DISTINCT sales.CUSTOMER_KEY), 0)
+    data_type: NUMBER
+    description: Average revenue per unique customer
+    format: currency
+    currency: EUR
+    
+  - name: Orders Per Customer
+    expr: COUNT(*) / NULLIF(COUNT(DISTINCT sales.CUSTOMER_KEY), 0)
+    data_type: NUMBER
+    description: Average number of order lines per customer
+    format: number
+
+  # ========== GROWTH METRICS (Year-over-Year) ==========
+  - name: YoY Revenue Growth
+    expr: >
+      (SUM(CASE WHEN YEAR(sales.ORDER_DATE) = YEAR(CURRENT_DATE()) THEN sales.AMOUNT_EUR END) - 
+       SUM(CASE WHEN YEAR(sales.ORDER_DATE) = YEAR(CURRENT_DATE()) - 1 THEN sales.AMOUNT_EUR END)) /
+      NULLIF(SUM(CASE WHEN YEAR(sales.ORDER_DATE) = YEAR(CURRENT_DATE()) - 1 THEN sales.AMOUNT_EUR END), 0) * 100
+    data_type: NUMBER
+    description: Year-over-year revenue growth percentage (current year vs previous year)
+    format: percent
+
+# ========== COMMON QUERY PATTERNS ==========
+query_examples:
+  - question: "What was the total revenue in 2024?"
+    dimensions: ["Order Year"]
+    metrics: ["Total Revenue"]
+    filters: ["Order Year = 2024"]
+    
+  - question: "Show me revenue by country for the last 6 months"
+    dimensions: ["Country", "Order Month Name"]
+    metrics: ["Total Revenue"]
+    filters: ["Order Date >= DATEADD(month, -6, CURRENT_DATE())"]
+    
+  - question: "Which product group generated the most revenue?"
+    dimensions: ["Product Group"]
+    metrics: ["Total Revenue"]
+    order_by: ["Total Revenue DESC"]
+    limit: 10
+    
+  - question: "What is the average order value by customer segment?"
+    dimensions: ["Customer Segment"]
+    metrics: ["Average Order Value", "Order Count"]
+    
+  - question: "Compare Q4 2023 revenue to Q4 2024"
+    dimensions: ["Order Year", "Order Quarter"]
+    metrics: ["Total Revenue"]
+    filters: ["Order Quarter = 4", "Order Year IN (2023, 2024)"]
+    
+  - question: "How many active customers do we have?"
+    dimensions: ["Is Active Customer"]
+    metrics: ["Unique Customers"]
+    filters: ["Is Active Customer = TRUE"]
+    
+  - question: "Which customers appear in both ERP systems?"
+    dimensions: ["Customer Name", "Customer Country"]
+    metrics: ["Total Revenue", "Order Count"]
+    filters: ["Customer Source Systems = 'ECC1+ECC2'"]
+    
+  - question: "Show me the top 10 customers by revenue"
+    dimensions: ["Customer Name", "Customer Segment"]
+    metrics: ["Total Revenue", "Order Count"]
+    order_by: ["Total Revenue DESC"]
+    limit: 10
+    
+  - question: "What percentage of revenue comes from HORECA segment?"
+    dimensions: ["Customer Segment"]
+    metrics: ["Total Revenue"]
+    calculations: ["HORECA Revenue / Total Revenue * 100"]
+    
+  - question: "Show me monthly revenue trend for 2024"
+    dimensions: ["Order Month Name", "Order Month"]
+    metrics: ["Total Revenue", "Order Count"]
+    filters: ["Order Year = 2024"]
+    order_by: ["Order Month ASC"]
+
+# ========== DATA QUALITY NOTES ==========
+data_quality:
+  - All revenue amounts are standardized to EUR (GBP converted at 1.15x)
+  - Customer and material duplicates are resolved in INTEGRATION layer
+  - Date range: 2022-01-01 to present (3 years of historical data)
+  - Data refreshes automatically via Dynamic Tables (TARGET_LAG = 1 minute)
+  - Countries are ISO 2-letter codes
+  - Customer segments are standardized across both ERP systems
+
+# ========== USAGE NOTES FOR CORTEX ANALYST ==========
+cortex_analyst_notes: >
+  This semantic model is optimized for natural language queries via Snowflake Cortex Analyst.
+  
+  Key Features:
+  - Comprehensive dimension descriptions help the AI understand context
+  - Sample values guide the AI on expected data formats
+  - Metrics include currency formatting for proper display
+  - Query examples train the AI on common business questions
+  
+  Best Practices:
+  - Use specific business terms (e.g., "HORECA" instead of "hotel customers")
+  - Time periods can be referenced naturally ("last 6 months", "Q4 2023")
+  - Comparisons work well ("compare X to Y", "show trend over time")
+  - Top N queries are supported ("top 10 customers", "best performing products")
+  
+  Limitations:
+  - Complex multi-step calculations may need to be pre-defined as metrics
+  - Cross-filtering between unrelated dimensions requires explicit relationships
+  - Very large result sets may be truncated (use filters to narrow scope)
+
