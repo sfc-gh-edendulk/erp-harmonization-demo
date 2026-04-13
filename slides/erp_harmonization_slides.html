@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alpine Iced Bakes: Enterprise Multi-ERP Harmonization</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sf-navy: #0E1C2F;
+      --sf-navy-light: #162A45;
+      --sf-navy-mid: #1A3352;
+      --sf-blue: #29B5E8;
+      --sf-blue-dark: #1B98D4;
+      --sf-violet: #7C3AED;
+      --sf-green: #00D67D;
+      --sf-orange: #F59E0B;
+      --sf-red: #EF4444;
+      --sf-white: #FFFFFF;
+      --sf-white-80: rgba(255,255,255,0.8);
+      --sf-white-60: rgba(255,255,255,0.6);
+      --sf-white-40: rgba(255,255,255,0.4);
+      --sf-white-12: rgba(255,255,255,0.12);
+      --sf-card: rgba(255,255,255,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #07111d;
+      color: var(--sf-white);
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    body::-webkit-scrollbar { display: none; }
+
+    .slide-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    .slide {
+      width: 1920px;
+      height: 1080px;
+      background: var(--sf-navy);
+      color: var(--sf-white);
+      position: relative;
+      overflow: hidden;
+      transform-origin: center center;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .sf-title {
+      background: linear-gradient(180deg, var(--sf-navy) 0%, var(--sf-navy-light) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 120px;
+    }
+
+    .sf-title .logo { height: 84px; opacity: 0.28; margin-bottom: 48px; }
+    .sf-title h1 { font-size: 72px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; }
+    .sf-title h2 { margin-top: 22px; font-size: 40px; font-weight: 300; color: var(--sf-white-80); max-width: 1180px; line-height: 1.25; }
+    .sf-title .presenters { margin-top: 72px; display: flex; gap: 32px; color: var(--sf-white-60); font-size: 24px; }
+
+    .sf-slide-number { position: absolute; top: 44px; right: 56px; color: var(--sf-white-40); font-size: 18px; font-weight: 700; letter-spacing: 0.08em; }
+
+    .sf-content-area { padding: 82px 104px 120px; height: 100%; display: flex; flex-direction: column; }
+    .sf-kicker { font-size: 18px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sf-blue); margin-bottom: 16px; }
+    .sf-content-area h1 { font-size: 60px; line-height: 1.08; max-width: 1220px; margin-bottom: 18px; }
+    .sf-subtitle { font-size: 26px; line-height: 1.4; color: var(--sf-white-80); max-width: 1180px; }
+
+    .sf-key-statement { margin-top: 42px; padding: 36px 42px; background: linear-gradient(135deg, rgba(41,181,232,0.18) 0%, rgba(27,152,212,0.08) 100%); border: 1px solid rgba(41,181,232,0.24); border-radius: 28px; max-width: 1360px; }
+    .sf-statement-text { font-size: 44px; line-height: 1.15; font-weight: 700; }
+
+    .sf-four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 36px; }
+    .sf-three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 36px; }
+    .sf-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 36px; }
+
+    .sf-card { background: var(--sf-card); border: 1px solid var(--sf-white-12); border-radius: 24px; padding: 28px 30px; }
+    .sf-card h3 { font-size: 24px; margin-bottom: 14px; color: var(--sf-blue); }
+    .sf-card ul { display: grid; gap: 10px; margin-left: 22px; font-size: 22px; line-height: 1.4; color: var(--sf-white-80); }
+    .sf-card p { font-size: 22px; line-height: 1.45; color: var(--sf-white-80); }
+    .sf-card .tag { display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+
+    .tag-sap { background: rgba(41,181,232,0.2); color: var(--sf-blue); }
+    .tag-oracle { background: rgba(239,68,68,0.2); color: var(--sf-red); }
+    .tag-d365 { background: rgba(124,58,237,0.2); color: var(--sf-violet); }
+    .tag-ai { background: rgba(0,214,125,0.2); color: var(--sf-green); }
+
+    .sf-architecture { display: grid; grid-template-columns: 280px 1fr 280px; gap: 22px; margin-top: 36px; align-items: stretch; }
+    .sf-column { border-radius: 24px; background: var(--sf-card); border: 1px solid var(--sf-white-12); padding: 24px; }
+    .sf-column h3 { font-size: 22px; color: var(--sf-blue); margin-bottom: 12px; }
+    .sf-column ul { display: grid; gap: 8px; margin-left: 22px; font-size: 20px; line-height: 1.35; color: var(--sf-white-80); }
+
+    .sf-platform { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; background: linear-gradient(180deg, rgba(41,181,232,0.10) 0%, rgba(124,58,237,0.10) 100%); }
+    .sf-platform img { height: 64px; object-fit: contain; }
+    .sf-platform h3 { font-size: 30px; color: var(--sf-white); margin-bottom: 0; }
+    .sf-platform p { font-size: 22px; color: var(--sf-white-80); max-width: 580px; line-height: 1.35; }
+
+    .sf-next-steps { margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .sf-step { background: var(--sf-card); border: 1px solid var(--sf-white-12); border-radius: 24px; padding: 26px; }
+    .sf-step strong { display: block; font-size: 18px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sf-blue); margin-bottom: 10px; }
+    .sf-step span { font-size: 24px; line-height: 1.35; color: var(--sf-white); font-weight: 600; }
+
+    .sf-transition { background: linear-gradient(135deg, var(--sf-navy) 0%, #0a1929 50%, var(--sf-navy-light) 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 120px; }
+    .sf-transition h1 { font-size: 72px; margin-bottom: 24px; }
+    .sf-transition p { font-size: 32px; color: var(--sf-white-80); max-width: 900px; line-height: 1.4; }
+
+    .sf-metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 36px; }
+    .sf-metric { background: var(--sf-card); border: 1px solid var(--sf-white-12); border-radius: 24px; padding: 28px; text-align: center; }
+    .sf-metric .number { font-size: 56px; font-weight: 800; color: var(--sf-blue); }
+    .sf-metric .label { font-size: 20px; color: var(--sf-white-60); margin-top: 8px; }
+
+    .sf-table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+    .sf-table th { text-align: left; font-size: 18px; color: var(--sf-blue); padding: 12px 16px; border-bottom: 1px solid var(--sf-white-12); }
+    .sf-table td { font-size: 20px; color: var(--sf-white-80); padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+
+    .sf-footer { position: absolute; left: 56px; right: 56px; bottom: 28px; display: flex; justify-content: space-between; align-items: center; color: var(--sf-white-40); font-size: 16px; }
+    .sf-footer .line { height: 1px; flex: 1; background: linear-gradient(90deg, rgba(41,181,232,0.65), transparent); margin-right: 24px; }
+
+    #slide-indicator { position: fixed; right: 24px; bottom: 24px; background: rgba(7, 17, 29, 0.78); color: white; padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 10; }
+  </style>
+</head>
+<body>
+  <div id="slide-indicator">1 / 10</div>
+
+  <!-- SLIDE 1: Title -->
+  <section class="slide-container">
+    <div class="slide sf-title">
+      <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/f/ff/Snowflake_Logo.svg" alt="Snowflake">
+      <h1>ERP Harmonization</h1>
+      <h2>Unify 4 ERP Systems with Dynamic Tables & Cortex AI</h2>
+      <div class="presenters">
+        <span>Alpine Iced Bakes</span>
+        <span>Enterprise Multi-ERP Demo</span>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: Agenda -->
+  <section class="slide-container">
+    <div class="slide">
+      <div class="sf-slide-number">02</div>
+      <div class="sf-content-area">
+        <div class="sf-kicker">Agenda</div>
+        <h1>What We'll Cover</h1>
+        <div class="sf-three-col" style="margin-top: 48px;">
+          <div class="sf-card">
+            <h3>1. The Challenge</h3>
+            <p>4 ERPs, 10 currencies, 25+ countries, and 3 weeks of quarterly reconciliation</p>
+          </div>
+          <div class="sf-card">
+            <h3>2. The Solution</h3>
+            <p>Dynamic Tables for zero-orchestration pipelines, Cortex AI for intelligent matching</p>
+          </div>
+          <div class="sf-card">
+            <h3>3. Live Demo</h3>
+            <p>Interactive walkthrough: harmonization, AI matching, anomaly detection, NL analytics</p>
+          </div>
+        </div>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: The Problem -->
+  <section class="slide-container">
+    <div class="slide">
+      <div class="sf-slide-number">03</div>
+      <div class="sf-content-area">
+        <div class="sf-kicker">The Challenge</div>
+        <h1>4 ERPs. 4 Schemas. 10 Currencies.</h1>
+        <p class="sf-subtitle">Growth through acquisition created a fragmented data landscape</p>
+        <div class="sf-four-col">
+          <div class="sf-card">
+            <span class="tag tag-sap">SAP ECC1</span>
+            <h3>Southern Europe</h3>
+            <ul>
+              <li>FR, ES, IT, PT, BE, DE</li>
+              <li>CUSTOMER_ID, NAME</li>
+              <li>EUR only</li>
+            </ul>
+          </div>
+          <div class="sf-card">
+            <span class="tag tag-sap">SAP ECC2</span>
+            <h3>Northern Europe</h3>
+            <ul>
+              <li>UK, NL, DE, SE, NO, DK</li>
+              <li>KUNNR, NAME1</li>
+              <li>EUR, GBP</li>
+            </ul>
+          </div>
+          <div class="sf-card">
+            <span class="tag tag-oracle">Oracle EBS</span>
+            <h3>North America</h3>
+            <ul>
+              <li>US, CA, MX</li>
+              <li>ACCOUNT_NUMBER</li>
+              <li>USD, CAD, MXN</li>
+            </ul>
+          </div>
+          <div class="sf-card">
+            <span class="tag tag-d365">MS D365</span>
+            <h3>Asia-Pacific</h3>
+            <ul>
+              <li>JP, AU, SG, IN, KR</li>
+              <li>AccountNum, Name</li>
+              <li>JPY, AUD, SGD, INR, KRW</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: Impact -->
+  <section class="slide-container">
+    <div class="slide">
+      <div class="sf-slide-number">04</div>
+      <div class="sf-content-area">
+        <div class="sf-kicker">Business Impact</div>
+        <h1>The Cost of Fragmentation</h1>
+        <div class="sf-metric-row" style="margin-top: 56px;">
+          <div class="sf-metric">
+            <div class="number">3 weeks</div>
+            <div class="label">Quarterly reconciliation</div>
+          </div>
+          <div class="sf-metric">
+            <div class="number">180+</div>
+            <div class="label">Raw customer records</div>
+          </div>
+          <div class="sf-metric">
+            <div class="number">30%</div>
+            <div class="label">Estimated duplicates</div>
+          </div>
+          <div class="sf-metric">
+            <div class="number">10</div>
+            <div class="label">Currencies to reconcile</div>
+          </div>
+        </div>
+        <div class="sf-key-statement" style="margin-top: 56px;">
+          <div class="sf-statement-text">No single view of global sales. Revenue double-counted. Currency chaos prevents comparison.</div>
+        </div>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: Solution Overview -->
+  <section class="slide-container">
+    <div class="slide">
+      <div class="sf-slide-number">05</div>
+      <div class="sf-content-area">
+        <div class="sf-kicker">The Snowflake Solution</div>
+        <h1>Dynamic Tables + Cortex AI</h1>
+        <p class="sf-subtitle">Declarative pipelines that auto-refresh. AI that fills the gaps.</p>
+        <div class="sf-two-col" style="margin-top: 36px; height: auto;">
+          <div class="sf-card">
+            <h3>Dynamic Tables</h3>
+            <ul>
+              <li>Define SQL once, Snowflake manages the DAG</li>
+              <li>Automatic dependency resolution</li>
+              <li>Incremental refresh, configurable freshness</li>
+              <li>No Airflow, no dbt scheduler, no cron</li>
+            </ul>
+          </div>
+          <div class="sf-card">
+            <h3>Cortex AI</h3>
+            <ul>
+              <li>EMBED_TEXT_768 for semantic customer matching</li>
+              <li>AI_CLASSIFY for missing segment prediction</li>
+              <li>AI_TRANSLATE for cross-language normalization</li>
+              <li>Anomaly Detection on daily sales</li>
+            </ul>
+          </div>
+        </div>
+        <div class="sf-two-col" style="height: auto;">
+          <div class="sf-card">
+            <h3>Semantic Views + Agents</h3>
+            <ul>
+              <li>Natural language queries over harmonized data</li>
+              <li>Conversational BI without SQL knowledge</li>
+            </ul>
+          </div>
+          <div class="sf-card">
+            <h3>Row-Level Security</h3>
+            <ul>
+              <li>Regional roles (North/South/Global)</li>
+              <li>Transparent, centrally managed policies</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Architecture -->
+  <section class="slide-container">
+    <div class="slide">
+      <div class="sf-slide-number">06</div>
+      <div class="sf-content-area">
+        <div class="sf-kicker">Platform Architecture</div>
+        <h1>End-to-End on Snowflake</h1>
+        <p class="sf-subtitle">RAW &rarr; INTEGRATION &rarr; CONSUMPTION &mdash; fully automated</p>
+        <div class="sf-architecture">
+          <div class="sf-column">
+            <h3>Data Sources</h3>
+            <ul>
+              <li>SAP ECC1 (S. Europe)</li>
+              <li>SAP ECC2 (N. Europe)</li>
+              <li>Oracle EBS (N. America)</li>
+              <li>MS Dynamics 365 (APAC)</li>
+              <li>FX Rate Feed</li>
+              <li>Promotion Data</li>
+            </ul>
+          </div>
+          <div class="sf-column sf-platform">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/f/ff/Snowflake_Logo.svg" alt="Snowflake">
+            <h3>Snowflake Platform</h3>
+            <p>Dynamic Tables, Cortex AI, ML, Semantic Views, Cortex Search, Row Access Policies</p>
+          </div>
+          <div class="sf-column">
+            <h3>Outcomes</h3>
+            <ul>
+              <li>Single customer key</li>
+              <li>EUR-normalized revenue</li>
+              <li>AI-powered dedup</li>
+              <li>NL analytics</li>
+              <li>Anomaly alerts</li>
+              <li>Regional governance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: Demo Transition -->
+  <section class="slide-container">
+    <div class="slide sf-transition">
+      <div class="sf-slide-number">07</div>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/f/ff/Snowflake_Logo.svg" alt="Snowflake" style="height: 72px; opacity: 0.3; margin-bottom: 48px;">
+      <h1>Live Demo</h1>
+      <p>Interactive walkthrough in a Snowflake Notebook: harmonization, AI matching, anomaly detection, and a live pipeline test</p>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: Results -->
+  <section class="slide-container">
+    <div class="slide">
+      <div class="sf-slide-number">08</div>
+      <div class="sf-content-area">
+        <div class="sf-kicker">Results</div>
+        <h1>What We Replaced</h1>
+        <table class="sf-table" style="margin-top: 36px;">
+          <thead>
+            <tr><th>Challenge</th><th>Snowflake Solution</th><th>Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>4 ERP schemas</td><td>Dynamic Tables</td><td>Single harmonized model</td></tr>
+            <tr><td>10 currencies</td><td>FX rates in DT join</td><td>All amounts in EUR</td></tr>
+            <tr><td>Duplicate customers</td><td>Cortex EMBED + Vector</td><td>Single customer key</td></tr>
+            <tr><td>Missing classifications</td><td>Cortex AI_CLASSIFY</td><td>Auto-fill segments</td></tr>
+            <tr><td>Language barriers</td><td>Cortex AI_TRANSLATE</td><td>English normalization</td></tr>
+            <tr><td>Data quality blind spots</td><td>Snowflake ML Anomaly</td><td>Proactive alerts</td></tr>
+            <tr><td>Pipeline orchestration</td><td>Dynamic Tables DAG</td><td>Zero orchestration</td></tr>
+          </tbody>
+        </table>
+        <div class="sf-key-statement" style="margin-top: 28px;">
+          <div class="sf-statement-text" style="font-size: 36px;">Replaced: 3 weeks of reconciliation, 4 ETL pipelines, 2 middleware tools, 1 manual spreadsheet process</div>
+        </div>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: Next Steps -->
+  <section class="slide-container">
+    <div class="slide">
+      <div class="sf-slide-number">09</div>
+      <div class="sf-content-area">
+        <div class="sf-kicker">Next Steps</div>
+        <h1>Getting Started</h1>
+        <p class="sf-subtitle">From demo to production in your environment</p>
+        <div class="sf-next-steps" style="margin-top: 56px;">
+          <div class="sf-step">
+            <strong>Step 1</strong>
+            <span>Deploy the demo in your Snowflake account using the provided SQL scripts (~30 minutes)</span>
+          </div>
+          <div class="sf-step">
+            <strong>Step 2</strong>
+            <span>Replace RAW layer with your actual ERP connections and adjust harmonization mappings</span>
+          </div>
+          <div class="sf-step">
+            <strong>Step 3</strong>
+            <span>Enable Cortex AI matching and anomaly detection on your production data</span>
+          </div>
+        </div>
+      </div>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: Q&A -->
+  <section class="slide-container">
+    <div class="slide sf-title">
+      <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/f/ff/Snowflake_Logo.svg" alt="Snowflake">
+      <h1>Q & A</h1>
+      <h2>Thank you</h2>
+      <div class="sf-footer"><div class="line"></div><span>&copy; 2026 Snowflake Inc. All Rights Reserved</span></div>
+    </div>
+  </section>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const indicator = document.getElementById("slide-indicator");
+
+    function scaleSlides() {
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      slides.forEach((slide) => { slide.style.transform = `scale(${scale})`; });
+    }
+
+    function updateIndicator() {
+      const index = Math.round(window.scrollY / window.innerHeight) + 1;
+      indicator.textContent = `${Math.min(index, slides.length)} / ${slides.length}`;
+    }
+
+    window.addEventListener("resize", scaleSlides);
+    window.addEventListener("scroll", updateIndicator, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "PageDown" || event.key === " ") {
+        window.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+      }
+      if (event.key === "ArrowUp" || event.key === "PageUp") {
+        window.scrollBy({ top: -window.innerHeight, behavior: "smooth" });
+      }
+    });
+
+    scaleSlides();
+    updateIndicator();
+  </script>
+</body>
+</html>
