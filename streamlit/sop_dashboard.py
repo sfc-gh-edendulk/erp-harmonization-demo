@@ -397,26 +397,30 @@ with tabs[5]:
             df_supply["ADJUSTED_QTY"] = df_supply["TOTAL_QTY"]
             df_supply["ADJUSTMENT_REASON"] = ""
 
-            edited = st.data_editor(
-                df_supply,
-                column_config={
-                    "PERIOD": st.column_config.DateColumn("Period", disabled=True),
-                    "MATERIAL_CATEGORY": st.column_config.TextColumn("Category", disabled=True),
-                    "PLANT": st.column_config.TextColumn("Plant", disabled=True),
-                    "TOTAL_QTY": st.column_config.NumberColumn("Original Qty", disabled=True, format="%.0f"),
-                    "TOTAL_VALUE_EUR": st.column_config.NumberColumn("Value (EUR)", disabled=True, format="€%.0f"),
-                    "AVG_LEAD_TIME": st.column_config.NumberColumn("Lead Time", disabled=True),
-                    "ADJUSTED_QTY": st.column_config.NumberColumn("Adjusted Qty", format="%.0f"),
-                    "ADJUSTMENT_REASON": st.column_config.SelectboxColumn(
-                        "Reason",
-                        options=["", "Demand increase", "Supplier constraint", "Quality hold", "Seasonal adjustment", "Cost optimization"],
-                    ),
-                },
-                num_rows="fixed",
-                use_container_width=True,
-                height=400,
-                key="supply_editor"
-            )
+            _editor_kwargs = dict(num_rows="fixed", use_container_width=True, height=400, key="supply_editor")
+            if hasattr(st, "data_editor"):
+                edited = st.data_editor(
+                    df_supply,
+                    column_config={
+                        "PERIOD": st.column_config.DateColumn("Period", disabled=True),
+                        "MATERIAL_CATEGORY": st.column_config.TextColumn("Category", disabled=True),
+                        "PLANT": st.column_config.TextColumn("Plant", disabled=True),
+                        "TOTAL_QTY": st.column_config.NumberColumn("Original Qty", disabled=True, format="%.0f"),
+                        "TOTAL_VALUE_EUR": st.column_config.NumberColumn("Value (EUR)", disabled=True, format="€%.0f"),
+                        "AVG_LEAD_TIME": st.column_config.NumberColumn("Lead Time", disabled=True),
+                        "ADJUSTED_QTY": st.column_config.NumberColumn("Adjusted Qty", format="%.0f"),
+                        "ADJUSTMENT_REASON": st.column_config.SelectboxColumn(
+                            "Reason",
+                            options=["", "Demand increase", "Supplier constraint", "Quality hold", "Seasonal adjustment", "Cost optimization"],
+                        ),
+                    },
+                    **_editor_kwargs,
+                )
+            elif hasattr(st, "experimental_data_editor"):
+                edited = st.experimental_data_editor(df_supply, **_editor_kwargs)
+            else:
+                st.dataframe(df_supply, use_container_width=True, height=400)
+                edited = df_supply.copy()
 
             if st.button("💾 Save Overrides to Snowflake", key="save_overrides"):
                 changes = edited[edited["ADJUSTED_QTY"] != edited["TOTAL_QTY"]]
