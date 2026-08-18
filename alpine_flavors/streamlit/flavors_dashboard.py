@@ -302,13 +302,16 @@ with tab3:
     st.subheader("État détaillé des stocks")
     detail = q("""
         SELECT nom_ingredient AS "Ingrédient", famille AS "Famille",
-               entrepot AS "Entrepôt", statut_rotation AS "Rotation",
+               statut_rotation AS "Rotation",
                ROUND(stock_total_kg, 1) AS "Stock (kg)",
-               ROUND(valeur_totale_eur) AS "Valeur (EUR)",
+               ROUND(conso_moyenne_mois_kg, 1) AS "Conso/mois (kg)",
                couverture_mois AS "Couverture (mois)",
+               ROUND(valeur_totale_eur) AS "Valeur (EUR)",
+               nb_lots AS "Lots",
+               entrepots AS "Entrepôts",
                jours_peremption_min AS "Péremption min (j)"
         FROM ALPINE_ICED.FLAVORS_CONSUMPTION.DT_ROTATION_STOCK
-        ORDER BY valeur_totale_eur DESC
+        ORDER BY couverture_mois ASC NULLS LAST
     """)
     st.dataframe(detail, use_container_width=True, hide_index=True)
 

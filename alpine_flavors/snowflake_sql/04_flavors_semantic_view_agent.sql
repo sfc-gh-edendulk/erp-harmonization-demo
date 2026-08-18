@@ -25,96 +25,77 @@ USE SCHEMA FLAVORS_CONSUMPTION;
 -- ============================================================================
 
 CREATE OR REPLACE SEMANTIC VIEW SV_FLAVORS_ANALYTICS
-TABLES (
-    formulation AS ALPINE_ICED.FLAVORS_CONSUMPTION.DT_FORMULATION_RISQUE
-        PRIMARY KEY (formulation_id)
-        COMMENT = 'Formulations actives avec exposition au risque supply chain',
-    risque AS ALPINE_ICED.FLAVORS_CONSUMPTION.DT_RISQUE_SUPPLY_CHAIN
-        PRIMARY KEY (ingredient_id)
-        COMMENT = 'Score de risque par ingredient et fournisseur',
-    production AS ALPINE_ICED.FLAVORS_INTEGRATION.FACT_PRODUCTION
-        PRIMARY KEY (production_id)
-        COMMENT = 'Ordres de production',
-    client AS ALPINE_ICED.FLAVORS_INTEGRATION.DIM_CLIENT
-        PRIMARY KEY (client_id)
-        COMMENT = 'Clients de la division Flavors'
-)
-RELATIONSHIPS (
-    production_to_formulation AS production (formulation_id) REFERENCES formulation (formulation_id)
-)
-FACTS (
-    formulation.score_risque_max AS risque_max_ingredient
-        COMMENT = 'Score de risque le plus eleve parmi les ingredients de la formulation',
-    formulation.chiffre_affaires AS ca_12_mois_eur
-        COMMENT = 'Chiffre affaires sur 12 mois',
-    risque.score_risque_ingredient AS score_risque
-        COMMENT = 'Score de risque 0-100',
-    risque.variation_prix AS variation_prix_3m_pct
-        COMMENT = 'Variation du prix marche sur 3 mois en pourcentage',
-    risque.volatilite AS indice_volatilite
-        COMMENT = 'Indice de volatilite du prix',
-    risque.delai_fournisseur AS delai_moyen_jours
-        COMMENT = 'Delai de livraison moyen en jours',
-    risque.fiabilite AS note_fiabilite
-        COMMENT = 'Note de fiabilite du fournisseur sur 10',
-    production.quantite AS quantite_kg
-        COMMENT = 'Quantite produite en kg',
-    production.rendement AS rendement_pct
-        COMMENT = 'Rendement de production en pourcentage'
-)
-DIMENSIONS (
-    formulation.nom_formulation AS formulation_nom
-        COMMENT = 'Nom de la formulation',
-    formulation.type_de_produit AS type_produit
-        COMMENT = 'Type: CARAMEL, AROME, FOURRAGE, NAPPAGE',
-    formulation.client_de_la_formulation AS client_cible
-        COMMENT = 'Client cible de la formulation',
-    formulation.niveau_de_risque AS niveau_risque_global
-        COMMENT = 'CRITIQUE, ELEVE, MOYEN ou FAIBLE',
-    formulation.ingredients_menaces AS ingredients_a_risque
-        COMMENT = 'Liste des ingredients avec score de risque superieur a 50',
-    risque.nom_ingredient AS ingredient_nom
-        COMMENT = 'Nom de la matiere premiere',
-    risque.famille_ingredient AS famille
-        COMMENT = 'Famille: VANILLE, CACAO, SUCRE, LAITIER, FRUIT, etc',
-    risque.origine_ingredient AS origine
-        COMMENT = 'Pays d origine de la matiere premiere',
-    risque.nom_fournisseur AS fournisseur_nom
-        COMMENT = 'Raison sociale du fournisseur',
-    risque.pays_du_fournisseur AS fournisseur_pays
-        COMMENT = 'Pays du fournisseur',
-    risque.niveau_risque_fournisseur AS risque_fournisseur
-        COMMENT = 'Classification du risque fournisseur',
-    production.date_de_production AS date_debut
-        COMMENT = 'Date de debut de production',
-    production.statut_de_production AS statut
-        COMMENT = 'Statut de l ordre de production',
-    production.ligne AS ligne_production
-        COMMENT = 'Ligne de production utilisee',
-    client.nom_client AS raison_sociale
-        COMMENT = 'Raison sociale du client',
-    client.segment_client AS segment
-        COMMENT = 'Segment industriel du client',
-    client.pays_client AS pays
-        COMMENT = 'Pays du client'
-)
-METRICS (
-    risque.risque_moyen AS AVG(risque.score_risque_ingredient)
-        COMMENT = 'Score de risque moyen sur les ingredients',
-    risque.risque_maximum AS MAX(risque.score_risque_ingredient)
-        COMMENT = 'Score de risque maximum',
-    risque.nb_ingredients_critiques AS COUNT(CASE WHEN risque.score_risque_ingredient > 50 THEN 1 END)
-        COMMENT = 'Nombre d ingredients avec un score de risque superieur a 50',
-    production.production_totale_kg AS SUM(production.quantite)
-        COMMENT = 'Volume total produit en kg',
-    production.rendement_moyen AS AVG(production.rendement)
-        COMMENT = 'Rendement moyen de production',
-    production.nb_ordres AS COUNT(production.production_id)
-        COMMENT = 'Nombre d ordres de production',
-    formulation.ca_total AS SUM(formulation.chiffre_affaires)
-        COMMENT = 'Chiffre affaires total sur 12 mois'
-)
-COMMENT = 'Vue semantique Alpine Flavors - analyse des formulations, risques supply chain et production pour la division aromes et caramels. Permet les requetes en langage naturel en francais.';
+-- Cinq entites. Noter la granularite : stock est au grain ingredient (pas
+-- entrepot), sinon il serait plus fin que risque et le join stock_to_risque
+-- serait refuse par le moteur.
+    tables (
+        FORMULATION as ALPINE_ICED.FLAVORS_CONSUMPTION.DT_FORMULATION_RISQUE primary key (FORMULATION_ID) comment='Formulations actives avec exposition au risque supply chain',
+        RISQUE as ALPINE_ICED.FLAVORS_CONSUMPTION.DT_RISQUE_SUPPLY_CHAIN primary key (INGREDIENT_ID) comment='Score de risque fournisseur et volatilite prix par matiere premiere',
+        STOCK as ALPINE_ICED.FLAVORS_CONSUMPTION.DT_ROTATION_STOCK primary key (INGREDIENT_ID) comment='Niveaux de stock consolides, couverture en mois, rotation et peremption par matiere premiere',
+        PRODUCTION as ALPINE_ICED.FLAVORS_INTEGRATION.FACT_PRODUCTION primary key (PRODUCTION_ID) comment='Ordres de production',
+        CLIENT as ALPINE_ICED.FLAVORS_INTEGRATION.DIM_CLIENT primary key (CLIENT_ID) comment='Clients de la division Flavors'
+    )
+    relationships (
+        STOCK_TO_RISQUE as STOCK(INGREDIENT_ID) references RISQUE(INGREDIENT_ID),
+        PRODUCTION_TO_FORMULATION as PRODUCTION(FORMULATION_ID) references FORMULATION(FORMULATION_ID)
+    )
+    facts (
+        FORMULATION.SCORE_RISQUE_MAX as risque_max_ingredient comment='Score de risque le plus eleve parmi les ingredients de la formulation',
+        FORMULATION.CHIFFRE_AFFAIRES as ca_12_mois_eur comment='Chiffre affaires sur 12 mois',
+        RISQUE.SCORE_RISQUE_INGREDIENT as score_risque comment='Score de risque fournisseur 0-100',
+        RISQUE.VARIATION_PRIX as variation_prix_3m_pct comment='Variation du prix marche sur 3 mois en pourcentage',
+        RISQUE.VOLATILITE as indice_volatilite comment='Indice de volatilite du prix marche',
+        RISQUE.DELAI_FOURNISSEUR as delai_moyen_jours comment='Delai de livraison moyen du fournisseur en jours',
+        RISQUE.FIABILITE as note_fiabilite comment='Note de fiabilite du fournisseur sur 10',
+        STOCK.QUANTITE_EN_STOCK_KG as stock_total_kg comment='Quantite totale en stock tous entrepots confondus, en kg',
+        STOCK.VALEUR_DU_STOCK as valeur_totale_eur comment='Valeur du stock en euros',
+        STOCK.COUVERTURE as couverture_mois comment='Nombre de mois de consommation couverts par le stock. Inferieur a 1 = rupture imminente, entre 1 et 2 = stock bas.',
+        STOCK.CONSOMMATION_MENSUELLE_KG as conso_moyenne_mois_kg comment='Consommation mensuelle moyenne en kg, calculee sur les sorties de production',
+        STOCK.JOURS_AVANT_PEREMPTION as jours_peremption_min comment='Nombre de jours avant peremption du lot le plus ancien',
+        STOCK.NOMBRE_DE_LOTS as nb_lots comment='Nombre de lots en stock',
+        STOCK.LOTS_PERIMES as nb_lots_perimes comment='Nombre de lots deja perimes',
+        STOCK.LOTS_CRITIQUES as nb_lots_critiques comment='Nombre de lots a moins de 30 jours de la peremption',
+        STOCK.NOMBRE_ENTREPOTS as nb_entrepots comment='Nombre d entrepots ou la matiere est stockee',
+        PRODUCTION.QUANTITE as quantite_kg comment='Quantite produite en kg',
+        PRODUCTION.RENDEMENT as rendement_pct comment='Rendement de production en pourcentage'
+    )
+    dimensions (
+        FORMULATION.NOM_FORMULATION as formulation_nom comment='Nom de la formulation',
+        FORMULATION.TYPE_DE_PRODUIT as type_produit comment='Type: CARAMEL, AROME, FOURRAGE, NAPPAGE',
+        FORMULATION.CLIENT_DE_LA_FORMULATION as client_cible comment='Client cible de la formulation',
+        FORMULATION.NIVEAU_DE_RISQUE as niveau_risque_global comment='CRITIQUE, ELEVE, MOYEN ou FAIBLE',
+        FORMULATION.INGREDIENTS_MENACES as ingredients_a_risque comment='Liste des ingredients avec score de risque superieur a 50',
+        RISQUE.NOM_INGREDIENT as ingredient_nom comment='Nom de la matiere premiere',
+        RISQUE.FAMILLE_INGREDIENT as famille comment='Famille: VANILLE, CACAO, SUCRE, LAITIER, FRUIT, AGRUME, EPICE',
+        RISQUE.ORIGINE_INGREDIENT as origine comment='Pays d origine de la matiere premiere',
+        RISQUE.NOM_FOURNISSEUR as fournisseur_nom comment='Raison sociale du fournisseur',
+        RISQUE.PAYS_DU_FOURNISSEUR as fournisseur_pays comment='Pays du fournisseur',
+        RISQUE.NIVEAU_RISQUE_FOURNISSEUR as risque_fournisseur comment='Classification du risque fournisseur',
+        STOCK.INGREDIENT_EN_STOCK as nom_ingredient comment='Nom de la matiere premiere en stock',
+        STOCK.FAMILLE_EN_STOCK as famille comment='Famille de la matiere premiere en stock',
+        STOCK.ENTREPOTS as entrepots comment='Liste des entrepots de stockage',
+        STOCK.STATUT_DE_ROTATION as statut_rotation comment='RUPTURE_IMMINENTE (moins d un mois de couverture), STOCK_BAS (moins de deux mois), NORMAL, SURSTOCK (plus de six mois), DORMANT (aucune consommation enregistree)',
+        PRODUCTION.DATE_DE_PRODUCTION as date_debut comment='Date de debut de production',
+        PRODUCTION.STATUT_DE_PRODUCTION as statut comment='Statut de l ordre de production',
+        PRODUCTION.LIGNE as ligne_production comment='Ligne de production utilisee',
+        CLIENT.NOM_CLIENT as raison_sociale comment='Raison sociale du client',
+        CLIENT.SEGMENT_CLIENT as segment comment='Segment industriel du client',
+        CLIENT.PAYS_CLIENT as pays comment='Pays du client'
+    )
+    metrics (
+        RISQUE.RISQUE_MOYEN as AVG(risque.score_risque_ingredient) comment='Score de risque moyen',
+        RISQUE.RISQUE_MAXIMUM as MAX(risque.score_risque_ingredient) comment='Score de risque maximum',
+        RISQUE.NB_INGREDIENTS_CRITIQUES as COUNT(CASE WHEN risque.score_risque_ingredient > 50 THEN 1 END) comment='Nombre d ingredients avec un score de risque superieur a 50',
+        STOCK.VALEUR_STOCK_TOTALE as SUM(stock.valeur_du_stock) comment='Valeur totale du stock en euros',
+        STOCK.COUVERTURE_MINIMALE as MIN(stock.couverture) comment='Couverture la plus faible en mois',
+        STOCK.COUVERTURE_MOYENNE as AVG(stock.couverture) comment='Couverture moyenne en mois',
+        STOCK.NB_INGREDIENTS_EN_STOCK as COUNT(stock.ingredient_id) comment='Nombre de matieres premieres en stock',
+        PRODUCTION.PRODUCTION_TOTALE_KG as SUM(production.quantite) comment='Volume total produit en kg',
+        PRODUCTION.RENDEMENT_MOYEN as AVG(production.rendement) comment='Rendement moyen de production',
+        PRODUCTION.NB_ORDRES as COUNT(production.production_id) comment='Nombre d ordres de production',
+        FORMULATION.CA_TOTAL as SUM(formulation.chiffre_affaires) comment='Chiffre affaires total sur 12 mois'
+    )
+    comment='Vue semantique Alpine Flavors : formulations, risques supply chain, niveaux et rotation des stocks, production. Requetes en langage naturel en francais.';
 
 -- Verify it works
 SELECT * FROM SEMANTIC_VIEW(

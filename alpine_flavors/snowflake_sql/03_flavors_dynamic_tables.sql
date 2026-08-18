@@ -360,39 +360,42 @@ GROUP BY df.formulation_id, df.nom, df.type_produit, df.client_cible, df.statut,
          df.nb_ingredients, df.nb_ingredients_volatils, df.dernier_score_sensoriel, rev.ca_12m;
 
 -- Stock rotation analysis
+-- GRAIN: one row per ingredient (NOT per warehouse). Coverage must be computed
+-- from consolidated stock across all warehouses, otherwise it is understated by
+-- the number of warehouses. Keeping entrepot in the grain also made this table
+-- finer than DT_RISQUE_SUPPLY_CHAIN, which blocked joins in the semantic view.
+-- Warehouse and lot level detail lives in FACT_INVENTAIRE.
 CREATE OR REPLACE DYNAMIC TABLE DT_ROTATION_STOCK
     TARGET_LAG = '1 hour'
-    WAREHOUSE = ALPINE_ICED_WH
+    WAREHOUSE = COMPUTE_WH
 AS
 SELECT
     inv.ingredient_id,
     inv.nom_ingredient,
     inv.famille,
-    inv.entrepot,
     SUM(inv.stock_kg) AS stock_total_kg,
     SUM(inv.valeur_stock_eur) AS valeur_totale_eur,
+    COUNT(DISTINCT inv.entrepot) AS nb_entrepots,
+    LISTAGG(DISTINCT inv.entrepot, ', ') WITHIN GROUP (ORDER BY inv.entrepot) AS entrepots,
+    COUNT(*) AS nb_lots,
     MIN(inv.jours_avant_peremption) AS jours_peremption_min,
     COUNT(CASE WHEN inv.statut_peremption = 'PERIME' THEN 1 END) AS nb_lots_perimes,
     COUNT(CASE WHEN inv.statut_peremption = 'CRITIQUE' THEN 1 END) AS nb_lots_critiques,
-    -- Coverage calculation
     di.conso_moyenne_mois_kg,
+    CASE WHEN di.conso_moyenne_mois_kg > 0
+         THEN ROUND(SUM(inv.stock_kg) / di.conso_moyenne_mois_kg, 1)
+         ELSE NULL END AS couverture_mois,
     CASE
-        WHEN di.conso_moyenne_mois_kg > 0
-        THEN ROUND(SUM(inv.stock_kg) / di.conso_moyenne_mois_kg, 1)
-        ELSE NULL
-    END AS couverture_mois,
-    -- Classification
-    CASE
-        WHEN di.conso_moyenne_mois_kg <= 0 OR di.conso_moyenne_mois_kg IS NULL THEN 'DORMANT'
+        WHEN di.conso_moyenne_mois_kg IS NULL OR di.conso_moyenne_mois_kg <= 0 THEN 'DORMANT'
         WHEN SUM(inv.stock_kg) / di.conso_moyenne_mois_kg > 6 THEN 'SURSTOCK'
         WHEN SUM(inv.stock_kg) / di.conso_moyenne_mois_kg < 1 THEN 'RUPTURE_IMMINENTE'
         WHEN SUM(inv.stock_kg) / di.conso_moyenne_mois_kg < 2 THEN 'STOCK_BAS'
         ELSE 'NORMAL'
     END AS statut_rotation
-FROM FLAVORS_INTEGRATION.FACT_INVENTAIRE inv
-JOIN FLAVORS_INTEGRATION.DIM_INGREDIENT di ON inv.ingredient_id = di.ingredient_id
-GROUP BY inv.ingredient_id, inv.nom_ingredient, inv.famille, inv.entrepot,
-         di.conso_moyenne_mois_kg;
+FROM ALPINE_ICED.FLAVORS_INTEGRATION.FACT_INVENTAIRE inv
+JOIN ALPINE_ICED.FLAVORS_INTEGRATION.DIM_INGREDIENT di
+    ON inv.ingredient_id = di.ingredient_id
+GROUP BY inv.ingredient_id, inv.nom_ingredient, inv.famille, di.conso_moyenne_mois_kg;
 
 -- KPI overview (for dashboard)
 CREATE OR REPLACE DYNAMIC TABLE DT_KPI_OVERVIEW
