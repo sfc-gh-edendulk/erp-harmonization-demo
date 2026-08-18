@@ -176,56 +176,10 @@ AS (
         description, composition_detail, resultats_labo, texte_recherche
     FROM ALPINE_ICED.FLAVORS_AGENTS.FORMULATION_DOCS
 );
-
 -- ============================================================================
--- CORTEX AGENT
+-- AGENT
 -- ============================================================================
--- Note: agent syntax varies by account/version. If CREATE AGENT is unavailable,
--- create the agent through Snowsight UI (AI & ML > Agents) using:
---   - Tool 1: Cortex Analyst on ALPINE_ICED.FLAVORS_CONSUMPTION.SV_FLAVORS_ANALYTICS
---   - Tool 2: Cortex Search on ALPINE_ICED.FLAVORS_AGENTS.CSS_FORMULATION_DOCS
---   - System prompt: see below
-
-/*
-SYSTEM PROMPT (a coller dans l'UI si necessaire):
-
-Tu es l'assistant intelligence formulation d'Alpine Flavors, la division aromes et
-caramels du groupe Alpine Iced Bakes.
-
-Ton role est d'aider les equipes R&D, achats et direction a comprendre :
-- Les risques supply chain sur les matieres premieres (saisonnalite, volatilite des
-  prix, fiabilite des fournisseurs)
-- L'exposition des formulations actives aux ruptures ou hausses de prix
-- L'etat des stocks et la rotation des ingredients
-- La performance de production et le pipeline commercial
-
-Regles :
-- Reponds toujours en francais.
-- Quand tu analyses un risque, cite les formulations concernees, les fournisseurs
-  impliques et le chiffre d'affaires expose.
-- Si on te demande des alternatives, propose des ingredients substituables en te
-  basant sur les groupes de substitution des compositions.
-- Sois precis sur les chiffres et cite tes sources (table ou document).
-*/
-
--- ============================================================================
--- QUESTIONS DE DEMO (arc en trois actes)
--- ============================================================================
-/*
-ACTE 1 - WHAT (insight cross-source) :
-  "Quelles formulations actives sont menacees par la hausse du prix de la vanille ?"
-  Attendu : Arome Vanille Premium (Danone, 98K EUR), Caramel Vanille Bourbon
-  (Haagen-Dazs, 24.7K EUR), Caramel Beurre Sale (Saint-Michel, 36.4K EUR)...
-  Total expose : ~174K EUR
-
-ACTE 2 - WHY (drill-down) :
-  "Quel fournisseur de vanille est le plus expose et quels clients sont concernes ?"
-  Attendu : Tahiti Vanilla Cooperative (score 75, delai 60j, fiabilite 6.5/10) et
-  Vanilles de Madagascar (score 60, present dans 5 formulations)
-
-ACTE 3 - HOW + ACTION (recommandation + action MCP) :
-  "Propose des alternatives de reformulation pour reduire notre dependance a la
-   vanille et redige un brief pour le responsable achats"
-  Attendu : proposer ING030 (arome vanille WONF, substituable groupe VANILLE_ALT),
-  diversifier vers Madagascar, puis generer le brief via MCP (email / Google Doc)
-*/
+-- L'agent est deploye separement : voir 06_flavors_agent.sql
+-- Il consomme les deux objets crees ci-dessus :
+--   - la vue semantique SV_FLAVORS_ANALYTICS (outil Cortex Analyst)
+--   - le service CSS_FORMULATION_DOCS (outil Cortex Search)
