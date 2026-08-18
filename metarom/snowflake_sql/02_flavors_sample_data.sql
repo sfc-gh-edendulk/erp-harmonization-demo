@@ -271,52 +271,121 @@ INSERT INTO CLIENT (raw_json) SELECT PARSE_JSON(col) FROM VALUES
 AS t(col);
 
 -- Commercial orders (with nested line items)
-INSERT INTO COMMANDE_CLIENT (raw_json) SELECT PARSE_JSON(col) FROM VALUES
-('{"commandeId":"CMD2024-001","clientId":"CLI001","dateCommande":"2024-01-15","dateLivraisonSouhaitee":"2024-02-10","lignes":[{"formuleRef":"FORM001","quantiteKg":500,"prixUnitaireEur":12.50},{"formuleRef":"FORM004","quantiteKg":1200,"prixUnitaireEur":4.80}],"montantTotalEur":12050,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-002","clientId":"CLI002","dateCommande":"2024-01-22","dateLivraisonSouhaitee":"2024-02-15","lignes":[{"formuleRef":"FORM002","quantiteKg":800,"prixUnitaireEur":28.00}],"montantTotalEur":22400,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-003","clientId":"CLI003","dateCommande":"2024-02-05","dateLivraisonSouhaitee":"2024-03-01","lignes":[{"formuleRef":"FORM003","quantiteKg":2000,"prixUnitaireEur":9.80},{"formuleRef":"FORM009","quantiteKg":600,"prixUnitaireEur":11.20}],"montantTotalEur":26320,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-004","clientId":"CLI006","dateCommande":"2024-02-20","dateLivraisonSouhaitee":"2024-03-15","lignes":[{"formuleRef":"FORM006","quantiteKg":400,"prixUnitaireEur":18.50}],"montantTotalEur":7400,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-005","clientId":"CLI008","dateCommande":"2024-03-01","dateLivraisonSouhaitee":"2024-03-20","lignes":[{"formuleRef":"FORM015","quantiteKg":5000,"prixUnitaireEur":5.20},{"formuleRef":"FORM008","quantiteKg":3000,"prixUnitaireEur":7.80}],"montantTotalEur":49400,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-006","clientId":"CLI007","dateCommande":"2024-03-15","dateLivraisonSouhaitee":"2024-04-10","lignes":[{"formuleRef":"FORM007","quantiteKg":300,"prixUnitaireEur":22.00}],"montantTotalEur":6600,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-007","clientId":"CLI010","dateCommande":"2024-04-02","dateLivraisonSouhaitee":"2024-04-20","lignes":[{"formuleRef":"FORM010","quantiteKg":50,"prixUnitaireEur":35.00},{"formuleRef":"FORM016","quantiteKg":30,"prixUnitaireEur":42.00}],"montantTotalEur":3010,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-008","clientId":"CLI005","dateCommande":"2024-04-18","dateLivraisonSouhaitee":"2024-05-10","lignes":[{"formuleRef":"FORM005","quantiteKg":600,"prixUnitaireEur":15.00}],"montantTotalEur":9000,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-009","clientId":"CLI001","dateCommande":"2024-05-10","dateLivraisonSouhaitee":"2024-06-01","lignes":[{"formuleRef":"FORM001","quantiteKg":800,"prixUnitaireEur":12.50},{"formuleRef":"FORM017","quantiteKg":2000,"prixUnitaireEur":3.80}],"montantTotalEur":17600,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-010","clientId":"CLI011","dateCommande":"2024-05-25","dateLivraisonSouhaitee":"2024-06-15","lignes":[{"formuleRef":"FORM011","quantiteKg":1000,"prixUnitaireEur":18.00}],"montantTotalEur":18000,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-011","clientId":"CLI008","dateCommande":"2024-06-10","dateLivraisonSouhaitee":"2024-07-01","lignes":[{"formuleRef":"FORM015","quantiteKg":6000,"prixUnitaireEur":5.20},{"formuleRef":"FORM008","quantiteKg":4000,"prixUnitaireEur":7.80}],"montantTotalEur":62400,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-012","clientId":"CLI002","dateCommande":"2024-07-05","dateLivraisonSouhaitee":"2024-07-25","lignes":[{"formuleRef":"FORM002","quantiteKg":1200,"prixUnitaireEur":28.00}],"montantTotalEur":33600,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-013","clientId":"CLI004","dateCommande":"2024-07-20","dateLivraisonSouhaitee":"2024-08-10","lignes":[{"formuleRef":"FORM004","quantiteKg":3000,"prixUnitaireEur":4.80},{"formuleRef":"FORM014","quantiteKg":500,"prixUnitaireEur":14.00}],"montantTotalEur":21400,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-014","clientId":"CLI006","dateCommande":"2024-08-12","dateLivraisonSouhaitee":"2024-09-01","lignes":[{"formuleRef":"FORM006","quantiteKg":600,"prixUnitaireEur":18.50},{"formuleRef":"FORM010","quantiteKg":200,"prixUnitaireEur":35.00}],"montantTotalEur":18100,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-015","clientId":"CLI003","dateCommande":"2024-09-05","dateLivraisonSouhaitee":"2024-09-25","lignes":[{"formuleRef":"FORM003","quantiteKg":2500,"prixUnitaireEur":9.80},{"formuleRef":"FORM012","quantiteKg":400,"prixUnitaireEur":16.50}],"montantTotalEur":31100,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-016","clientId":"CLI008","dateCommande":"2024-09-20","dateLivraisonSouhaitee":"2024-10-10","lignes":[{"formuleRef":"FORM015","quantiteKg":8000,"prixUnitaireEur":5.20},{"formuleRef":"FORM008","quantiteKg":5000,"prixUnitaireEur":7.80}],"montantTotalEur":80600,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-017","clientId":"CLI001","dateCommande":"2024-10-01","dateLivraisonSouhaitee":"2024-10-20","lignes":[{"formuleRef":"FORM001","quantiteKg":1500,"prixUnitaireEur":12.50},{"formuleRef":"FORM013","quantiteKg":300,"prixUnitaireEur":20.00}],"montantTotalEur":24750,"statut":"LIVREE","commercial":"Dupont"}'),
-('{"commandeId":"CMD2024-018","clientId":"CLI012","dateCommande":"2024-10-15","dateLivraisonSouhaitee":"2024-11-05","lignes":[{"formuleRef":"FORM018","quantiteKg":400,"prixUnitaireEur":16.00}],"montantTotalEur":6400,"statut":"LIVREE","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-019","clientId":"CLI002","dateCommande":"2024-11-10","dateLivraisonSouhaitee":"2024-12-01","lignes":[{"formuleRef":"FORM002","quantiteKg":1500,"prixUnitaireEur":28.00},{"formuleRef":"FORM006","quantiteKg":300,"prixUnitaireEur":18.50}],"montantTotalEur":47550,"statut":"EN_COURS","commercial":"Garcia"}'),
-('{"commandeId":"CMD2024-020","clientId":"CLI010","dateCommande":"2024-11-25","dateLivraisonSouhaitee":"2024-12-15","lignes":[{"formuleRef":"FORM010","quantiteKg":80,"prixUnitaireEur":35.00},{"formuleRef":"FORM016","quantiteKg":60,"prixUnitaireEur":42.00}],"montantTotalEur":5320,"statut":"EN_COURS","commercial":"Garcia"}')
-AS t(col);
+-- NOTE: dates are RELATIVE to CURRENT_DATE() so the 12-month KPIs never go stale.
+INSERT INTO COMMANDE_CLIENT (raw_json)
+SELECT OBJECT_CONSTRUCT(
+    'commandeId', cmd_id,
+    'clientId', cli_id,
+    'dateCommande', TO_VARCHAR(DATEADD('month', -mois_offset, CURRENT_DATE()), 'YYYY-MM-DD'),
+    'dateLivraisonSouhaitee', TO_VARCHAR(DATEADD('day', 25, DATEADD('month', -mois_offset, CURRENT_DATE())), 'YYYY-MM-DD'),
+    'lignes', lignes,
+    'montantTotalEur', montant,
+    'statut', statut,
+    'commercial', commercial
+)
+FROM (
+    SELECT 'CMD-001' AS cmd_id, 'CLI001' AS cli_id, 11 AS mois_offset, 12050 AS montant, 'LIVREE' AS statut, 'Dupont' AS commercial,
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM001', 'quantiteKg', 500, 'prixUnitaireEur', 12.50),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM004', 'quantiteKg', 1200, 'prixUnitaireEur', 4.80)
+        ) AS lignes
+    UNION ALL SELECT 'CMD-002', 'CLI002', 11, 22400, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('formuleRef', 'FORM002', 'quantiteKg', 800, 'prixUnitaireEur', 28.00))
+    UNION ALL SELECT 'CMD-003', 'CLI003', 10, 26320, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM003', 'quantiteKg', 2000, 'prixUnitaireEur', 9.80),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM009', 'quantiteKg', 600, 'prixUnitaireEur', 11.20)
+        )
+    UNION ALL SELECT 'CMD-004', 'CLI006', 10, 7400, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('formuleRef', 'FORM006', 'quantiteKg', 400, 'prixUnitaireEur', 18.50))
+    UNION ALL SELECT 'CMD-005', 'CLI008', 9, 49400, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM015', 'quantiteKg', 5000, 'prixUnitaireEur', 5.20),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM008', 'quantiteKg', 3000, 'prixUnitaireEur', 7.80)
+        )
+    UNION ALL SELECT 'CMD-006', 'CLI007', 9, 6600, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('formuleRef', 'FORM007', 'quantiteKg', 300, 'prixUnitaireEur', 22.00))
+    UNION ALL SELECT 'CMD-007', 'CLI010', 8, 3010, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM010', 'quantiteKg', 50, 'prixUnitaireEur', 35.00),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM016', 'quantiteKg', 30, 'prixUnitaireEur', 42.00)
+        )
+    UNION ALL SELECT 'CMD-008', 'CLI005', 8, 9000, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('formuleRef', 'FORM005', 'quantiteKg', 600, 'prixUnitaireEur', 15.00))
+    UNION ALL SELECT 'CMD-009', 'CLI001', 7, 17600, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM001', 'quantiteKg', 800, 'prixUnitaireEur', 12.50),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM017', 'quantiteKg', 2000, 'prixUnitaireEur', 3.80)
+        )
+    UNION ALL SELECT 'CMD-010', 'CLI011', 6, 18000, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('formuleRef', 'FORM011', 'quantiteKg', 1000, 'prixUnitaireEur', 18.00))
+    UNION ALL SELECT 'CMD-011', 'CLI008', 6, 62400, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM015', 'quantiteKg', 6000, 'prixUnitaireEur', 5.20),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM008', 'quantiteKg', 4000, 'prixUnitaireEur', 7.80)
+        )
+    UNION ALL SELECT 'CMD-012', 'CLI002', 5, 33600, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('formuleRef', 'FORM002', 'quantiteKg', 1200, 'prixUnitaireEur', 28.00))
+    UNION ALL SELECT 'CMD-013', 'CLI004', 5, 21400, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM004', 'quantiteKg', 3000, 'prixUnitaireEur', 4.80),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM014', 'quantiteKg', 500, 'prixUnitaireEur', 14.00)
+        )
+    UNION ALL SELECT 'CMD-014', 'CLI006', 4, 18100, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM006', 'quantiteKg', 600, 'prixUnitaireEur', 18.50),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM010', 'quantiteKg', 200, 'prixUnitaireEur', 35.00)
+        )
+    UNION ALL SELECT 'CMD-015', 'CLI003', 3, 31100, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM003', 'quantiteKg', 2500, 'prixUnitaireEur', 9.80),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM012', 'quantiteKg', 400, 'prixUnitaireEur', 16.50)
+        )
+    UNION ALL SELECT 'CMD-016', 'CLI008', 3, 80600, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM015', 'quantiteKg', 8000, 'prixUnitaireEur', 5.20),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM008', 'quantiteKg', 5000, 'prixUnitaireEur', 7.80)
+        )
+    UNION ALL SELECT 'CMD-017', 'CLI001', 2, 24750, 'LIVREE', 'Dupont',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM001', 'quantiteKg', 1500, 'prixUnitaireEur', 12.50),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM013', 'quantiteKg', 300, 'prixUnitaireEur', 20.00)
+        )
+    UNION ALL SELECT 'CMD-018', 'CLI012', 2, 6400, 'LIVREE', 'Garcia',
+        ARRAY_CONSTRUCT(OBJECT_CONSTRUCT('formuleRef', 'FORM018', 'quantiteKg', 400, 'prixUnitaireEur', 16.00))
+    UNION ALL SELECT 'CMD-019', 'CLI002', 1, 47550, 'EN_COURS', 'Garcia',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM002', 'quantiteKg', 1500, 'prixUnitaireEur', 28.00),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM006', 'quantiteKg', 300, 'prixUnitaireEur', 18.50)
+        )
+    UNION ALL SELECT 'CMD-020', 'CLI010', 0, 5320, 'EN_COURS', 'Garcia',
+        ARRAY_CONSTRUCT(
+            OBJECT_CONSTRUCT('formuleRef', 'FORM010', 'quantiteKg', 80, 'prixUnitaireEur', 35.00),
+            OBJECT_CONSTRUCT('formuleRef', 'FORM016', 'quantiteKg', 60, 'prixUnitaireEur', 42.00)
+        )
+) orders;
 
--- Invoices
-INSERT INTO FACTURE (raw_json) SELECT PARSE_JSON(col) FROM VALUES
-('{"factureId":"FAC2024-001","commandeRef":"CMD2024-001","montantHT":12050.00,"tva":2410.00,"montantTTC":14460.00,"dateEmission":"2024-02-12","dateEcheance":"2024-03-12","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-002","commandeRef":"CMD2024-002","montantHT":22400.00,"tva":4480.00,"montantTTC":26880.00,"dateEmission":"2024-02-18","dateEcheance":"2024-03-18","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-003","commandeRef":"CMD2024-003","montantHT":26320.00,"tva":5264.00,"montantTTC":31584.00,"dateEmission":"2024-03-04","dateEcheance":"2024-04-04","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-004","commandeRef":"CMD2024-004","montantHT":7400.00,"tva":1480.00,"montantTTC":8880.00,"dateEmission":"2024-03-18","dateEcheance":"2024-04-18","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-005","commandeRef":"CMD2024-005","montantHT":49400.00,"tva":9880.00,"montantTTC":59280.00,"dateEmission":"2024-03-22","dateEcheance":"2024-04-22","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-006","commandeRef":"CMD2024-006","montantHT":6600.00,"tva":1320.00,"montantTTC":7920.00,"dateEmission":"2024-04-12","dateEcheance":"2024-05-12","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-007","commandeRef":"CMD2024-007","montantHT":3010.00,"tva":602.00,"montantTTC":3612.00,"dateEmission":"2024-04-22","dateEcheance":"2024-05-22","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-008","commandeRef":"CMD2024-008","montantHT":9000.00,"tva":1800.00,"montantTTC":10800.00,"dateEmission":"2024-05-12","dateEcheance":"2024-06-12","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-009","commandeRef":"CMD2024-009","montantHT":17600.00,"tva":3520.00,"montantTTC":21120.00,"dateEmission":"2024-06-03","dateEcheance":"2024-07-03","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-010","commandeRef":"CMD2024-010","montantHT":18000.00,"tva":3600.00,"montantTTC":21600.00,"dateEmission":"2024-06-17","dateEcheance":"2024-07-17","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-011","commandeRef":"CMD2024-011","montantHT":62400.00,"tva":12480.00,"montantTTC":74880.00,"dateEmission":"2024-07-03","dateEcheance":"2024-08-03","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-012","commandeRef":"CMD2024-012","montantHT":33600.00,"tva":6720.00,"montantTTC":40320.00,"dateEmission":"2024-07-27","dateEcheance":"2024-08-27","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-013","commandeRef":"CMD2024-013","montantHT":21400.00,"tva":4280.00,"montantTTC":25680.00,"dateEmission":"2024-08-12","dateEcheance":"2024-09-12","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-014","commandeRef":"CMD2024-014","montantHT":18100.00,"tva":3620.00,"montantTTC":21720.00,"dateEmission":"2024-09-03","dateEcheance":"2024-10-03","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-015","commandeRef":"CMD2024-015","montantHT":31100.00,"tva":6220.00,"montantTTC":37320.00,"dateEmission":"2024-09-27","dateEcheance":"2024-10-27","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-016","commandeRef":"CMD2024-016","montantHT":80600.00,"tva":16120.00,"montantTTC":96720.00,"dateEmission":"2024-10-12","dateEcheance":"2024-11-12","statut":"PAYEE"}'),
-('{"factureId":"FAC2024-017","commandeRef":"CMD2024-017","montantHT":24750.00,"tva":4950.00,"montantTTC":29700.00,"dateEmission":"2024-10-22","dateEcheance":"2024-11-22","statut":"EN_RETARD"}'),
-('{"factureId":"FAC2024-018","commandeRef":"CMD2024-018","montantHT":6400.00,"tva":1280.00,"montantTTC":7680.00,"dateEmission":"2024-11-07","dateEcheance":"2024-12-07","statut":"EN_ATTENTE"}'),
-('{"factureId":"FAC2024-019","commandeRef":"CMD2024-019","montantHT":47550.00,"tva":9510.00,"montantTTC":57060.00,"dateEmission":"2024-12-03","dateEcheance":"2025-01-03","statut":"EN_ATTENTE"}'),
-('{"factureId":"FAC2024-020","commandeRef":"CMD2024-020","montantHT":5320.00,"tva":1064.00,"montantTTC":6384.00,"dateEmission":"2024-12-17","dateEcheance":"2025-01-17","statut":"EN_ATTENTE"}')
-AS t(col);
+-- Invoices (derived from the orders above, relative dates)
+INSERT INTO FACTURE (raw_json)
+SELECT OBJECT_CONSTRUCT(
+    'factureId', REPLACE(cmd.raw_json:commandeId::STRING, 'CMD-', 'FAC-'),
+    'commandeRef', cmd.raw_json:commandeId::STRING,
+    'clientId', cmd.raw_json:clientId::STRING,
+    'montantHT', cmd.raw_json:montantTotalEur::NUMBER(18,2),
+    'tva', ROUND(cmd.raw_json:montantTotalEur::NUMBER(18,2) * 0.20, 2),
+    'montantTTC', ROUND(cmd.raw_json:montantTotalEur::NUMBER(18,2) * 1.20, 2),
+    'dateEmission', TO_VARCHAR(DATEADD('day', 28, cmd.raw_json:dateCommande::DATE), 'YYYY-MM-DD'),
+    'dateEcheance', TO_VARCHAR(DATEADD('day', 58, cmd.raw_json:dateCommande::DATE), 'YYYY-MM-DD'),
+    'statut', CASE
+        WHEN cmd.raw_json:statut::STRING = 'EN_COURS' THEN 'EN_ATTENTE'
+        WHEN DATEADD('day', 58, cmd.raw_json:dateCommande::DATE) < CURRENT_DATE() THEN 'PAYEE'
+        ELSE 'EN_ATTENTE'
+    END,
+    'modePaiement', CASE WHEN MOD(ABS(HASH(cmd.raw_json:commandeId::STRING)), 3) = 0 THEN 'VIREMENT'
+                         WHEN MOD(ABS(HASH(cmd.raw_json:commandeId::STRING)), 3) = 1 THEN 'LCR'
+                         ELSE 'CHEQUE' END
+)
+FROM COMMANDE_CLIENT cmd;
 
 -- ============================================================================
 -- PRODUCTION DATA (SQL Server schema)
@@ -335,58 +404,46 @@ INSERT INTO MACHINE_PROD VALUES
 ('MACH08', 'Conditionneuse automatique CA-2500', 'LIGNE_D', 'CONDITIONNEUSE', 2500.00, '2023-02-14', '2024-11-01', 'ACTIVE');
 
 -- Production orders (2024, with seasonal pattern: peak Oct-Dec for Christmas)
+-- Production orders (relative dates, seasonal spread over last 12 months)
 INSERT INTO ORDRE_PRODUCTION
 SELECT
-    'OP-2024-' || LPAD(ROW_NUMBER() OVER (ORDER BY random_date), 4, '0') AS id_ordre,
-    formule_code,
-    random_date AS date_debut,
-    DATEADD('hour', duree_h, random_date) AS date_fin,
-    quantite,
+    'OP-' || LPAD(ROW_NUMBER() OVER (ORDER BY dt), 4, '0'),
+    formule,
+    dt,
+    DATEADD('hour', duree, dt),
+    qte,
     machine,
     ligne,
     operateur,
     'TERMINE',
     rendement,
-    'LOT-' || TO_CHAR(random_date, 'YYYYMMDD') || '-' || LPAD(ROW_NUMBER() OVER (ORDER BY random_date), 3, '0'),
+    'LOT-' || TO_CHAR(dt, 'YYYYMMDD') || '-' || LPAD(ROW_NUMBER() OVER (ORDER BY dt), 3, '0'),
     NULL
 FROM (
     SELECT
-        f.cd_form AS formule_code,
-        DATEADD('day', UNIFORM(0, 334, RANDOM()), '2024-01-05'::TIMESTAMP_NTZ)
-            + INTERVAL '8 HOURS'
-            + (UNIFORM(0, 8, RANDOM()) || ' HOURS')::INTERVAL AS random_date,
-        CASE
-            WHEN f.type_prod = 'CARAMEL' THEN UNIFORM(200, 2000, RANDOM())
-            WHEN f.type_prod = 'FOURRAGE' THEN UNIFORM(500, 3000, RANDOM())
-            ELSE UNIFORM(50, 500, RANDOM())
-        END::NUMBER(18,3) AS quantite,
-        CASE
-            WHEN f.type_prod = 'CARAMEL' THEN UNIFORM(4, 12, RANDOM())
-            WHEN f.type_prod = 'FOURRAGE' THEN UNIFORM(6, 14, RANDOM())
-            ELSE UNIFORM(3, 8, RANDOM())
-        END AS duree_h,
-        CASE
-            WHEN f.type_prod = 'CARAMEL' THEN 'MACH01'
-            WHEN f.type_prod = 'FOURRAGE' THEN 'MACH04'
-            WHEN f.type_prod = 'NAPPAGE' THEN 'MACH03'
-            ELSE 'MACH06'
-        END AS machine,
-        CASE
-            WHEN f.type_prod IN ('CARAMEL', 'NAPPAGE') THEN 'LIGNE_A'
-            WHEN f.type_prod = 'FOURRAGE' THEN 'LIGNE_B'
-            ELSE 'LIGNE_C'
-        END AS ligne,
+        f.cd_form AS formule,
+        DATEADD('hour', 8, DATEADD('day', -UNIFORM(1, 350, RANDOM()), CURRENT_DATE()))::TIMESTAMP_NTZ AS dt,
+        CASE WHEN f.type_prod = 'CARAMEL' THEN UNIFORM(4, 12, RANDOM())
+             WHEN f.type_prod = 'FOURRAGE' THEN UNIFORM(6, 14, RANDOM())
+             ELSE UNIFORM(3, 8, RANDOM()) END AS duree,
+        CASE WHEN f.type_prod = 'CARAMEL' THEN UNIFORM(200, 2000, RANDOM())
+             WHEN f.type_prod = 'FOURRAGE' THEN UNIFORM(500, 3000, RANDOM())
+             ELSE UNIFORM(50, 500, RANDOM()) END::NUMBER(18,3) AS qte,
+        CASE WHEN f.type_prod = 'CARAMEL' THEN 'MACH01'
+             WHEN f.type_prod = 'FOURRAGE' THEN 'MACH04'
+             WHEN f.type_prod = 'NAPPAGE' THEN 'MACH03'
+             ELSE 'MACH06' END AS machine,
+        CASE WHEN f.type_prod IN ('CARAMEL', 'NAPPAGE') THEN 'LIGNE_A'
+             WHEN f.type_prod = 'FOURRAGE' THEN 'LIGNE_B'
+             ELSE 'LIGNE_C' END AS ligne,
         CASE UNIFORM(1, 4, RANDOM())
-            WHEN 1 THEN 'J. Lemoine'
-            WHEN 2 THEN 'S. Kaddouri'
-            WHEN 3 THEN 'P. Nguyen'
-            ELSE 'M. Fournier'
-        END AS operateur,
-        GREATEST(85.0, LEAST(99.5, 94.0 + NORMAL(0, 3, RANDOM())))::NUMBER(5,2) AS rendement
-    FROM RAW_MARIADB.FORMULE f
-    WHERE f.statut = 'ACTIVE',
-    TABLE(GENERATOR(ROWCOUNT => 5)) g  -- ~5 production runs per formulation
-);
+            WHEN 1 THEN 'J. Lemoine' WHEN 2 THEN 'S. Kaddouri'
+            WHEN 3 THEN 'P. Nguyen' ELSE 'M. Fournier' END AS operateur,
+        GREATEST(85.0, LEAST(99.5, 94.0 + UNIFORM(-6, 6, RANDOM())))::NUMBER(5,2) AS rendement
+    FROM ALPINE_ICED.RAW_MARIADB.FORMULE f
+    CROSS JOIN TABLE(GENERATOR(ROWCOUNT => 5)) g
+    WHERE f.statut = 'ACTIVE'
+) prod;
 
 -- Stock movements (entries from purchases + exits for production)
 INSERT INTO STOCK_MOUVEMENT

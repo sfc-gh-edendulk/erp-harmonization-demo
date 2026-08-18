@@ -1,199 +1,231 @@
 -- ============================================================================
--- Alpine Flavors: Semantic View + Cortex Agent
+-- Alpine Flavors: Semantic View + Cortex Search + Cortex Agent
 -- ============================================================================
--- Enables natural language queries over the harmonized data.
+-- Enables natural language queries (in French) over the harmonized data.
+--
+-- IMPORTANT SYNTAX NOTE:
+--   In FACTS / DIMENSIONS / METRICS the format is:
+--       table_alias.NEW_SEMANTIC_NAME AS <real column or expression>
+--   The LEFT side is the name you invent for the semantic layer.
+--   The RIGHT side is the actual physical column. This is the reverse of
+--   normal SQL aliasing and is easy to get backwards.
+--
 -- Three-act demo arc:
 --   WHAT: "Quelles formulations sont menacees par la hausse de la vanille ?"
 --   WHY:  "Quel fournisseur est le plus expose ?"
---   HOW:  "Propose des alternatives et envoie un brief achats"
+--   HOW:  "Propose des alternatives et redige un brief achats"
 -- ============================================================================
 
-USE ROLE ALPINE_ICED_ROLE;
-USE WAREHOUSE ALPINE_ICED_WH;
+USE WAREHOUSE COMPUTE_WH;
 USE DATABASE ALPINE_ICED;
 USE SCHEMA FLAVORS_CONSUMPTION;
 
 -- ============================================================================
--- SEMANTIC VIEW: Formulation & Supply Chain Analytics
+-- SEMANTIC VIEW
 -- ============================================================================
 
 CREATE OR REPLACE SEMANTIC VIEW SV_FLAVORS_ANALYTICS
 TABLES (
     formulation AS ALPINE_ICED.FLAVORS_CONSUMPTION.DT_FORMULATION_RISQUE
-        PRIMARY KEY (formulation_id),
+        PRIMARY KEY (formulation_id)
+        COMMENT = 'Formulations actives avec exposition au risque supply chain',
     risque AS ALPINE_ICED.FLAVORS_CONSUMPTION.DT_RISQUE_SUPPLY_CHAIN
-        PRIMARY KEY (ingredient_id),
-    stock AS ALPINE_ICED.FLAVORS_CONSUMPTION.DT_ROTATION_STOCK
-        PRIMARY KEY (ingredient_id, entrepot),
+        PRIMARY KEY (ingredient_id)
+        COMMENT = 'Score de risque par ingredient et fournisseur',
     production AS ALPINE_ICED.FLAVORS_INTEGRATION.FACT_PRODUCTION
-        PRIMARY KEY (production_id),
-    commandes AS ALPINE_ICED.FLAVORS_INTEGRATION.FACT_COMMANDES
-        PRIMARY KEY (commande_id, formulation_id),
+        PRIMARY KEY (production_id)
+        COMMENT = 'Ordres de production',
     client AS ALPINE_ICED.FLAVORS_INTEGRATION.DIM_CLIENT
         PRIMARY KEY (client_id)
+        COMMENT = 'Clients de la division Flavors'
 )
 RELATIONSHIPS (
-    commandes_to_formulation AS commandes.formulation_id REFERENCES formulation.formulation_id,
-    commandes_to_client AS commandes.client_id REFERENCES client.client_id,
-    production_to_formulation AS production.formulation_id REFERENCES formulation.formulation_id
+    production_to_formulation AS production (formulation_id) REFERENCES formulation (formulation_id)
 )
 FACTS (
-    formulation.risque_max_ingredient AS score_risque_max,
-    formulation.risque_moyen AS score_risque_moyen,
-    formulation.ca_12_mois_eur AS chiffre_affaires_12m,
-    formulation.nb_ingredients AS nombre_ingredients,
-    risque.score_risque AS score_risque_ingredient,
-    risque.variation_prix_3m_pct AS variation_prix,
-    risque.indice_volatilite AS volatilite,
-    risque.delai_moyen_jours AS delai_fournisseur,
-    risque.note_fiabilite AS fiabilite_fournisseur,
-    stock.stock_total_kg AS stock_kg,
-    stock.valeur_totale_eur AS valeur_stock,
-    stock.couverture_mois AS couverture_stock_mois,
-    production.quantite_kg AS production_kg,
-    production.rendement_pct AS rendement_production,
-    commandes.quantite_kg AS commande_kg,
-    commandes.montant_ligne_eur AS montant_commande
+    formulation.score_risque_max AS risque_max_ingredient
+        COMMENT = 'Score de risque le plus eleve parmi les ingredients de la formulation',
+    formulation.chiffre_affaires AS ca_12_mois_eur
+        COMMENT = 'Chiffre affaires sur 12 mois',
+    risque.score_risque_ingredient AS score_risque
+        COMMENT = 'Score de risque 0-100',
+    risque.variation_prix AS variation_prix_3m_pct
+        COMMENT = 'Variation du prix marche sur 3 mois en pourcentage',
+    risque.volatilite AS indice_volatilite
+        COMMENT = 'Indice de volatilite du prix',
+    risque.delai_fournisseur AS delai_moyen_jours
+        COMMENT = 'Delai de livraison moyen en jours',
+    risque.fiabilite AS note_fiabilite
+        COMMENT = 'Note de fiabilite du fournisseur sur 10',
+    production.quantite AS quantite_kg
+        COMMENT = 'Quantite produite en kg',
+    production.rendement AS rendement_pct
+        COMMENT = 'Rendement de production en pourcentage'
 )
 DIMENSIONS (
-    formulation.formulation_nom AS nom_formulation,
-    formulation.type_produit AS type_produit,
-    formulation.client_cible AS client_cible,
-    formulation.statut AS statut_formulation,
-    formulation.niveau_risque_global AS niveau_risque_formulation,
-    formulation.ingredients_a_risque AS ingredients_menaces,
-    risque.ingredient_nom AS nom_ingredient,
-    risque.famille AS famille_ingredient,
-    risque.origine AS origine_ingredient,
-    risque.fournisseur_nom AS nom_fournisseur,
-    risque.fournisseur_pays AS pays_fournisseur,
-    risque.risque_fournisseur AS niveau_risque_fournisseur,
-    stock.nom_ingredient AS ingredient_stock,
-    stock.entrepot AS entrepot,
-    stock.statut_rotation AS statut_rotation,
-    production.date_debut AS date_production,
-    production.formulation_id AS formulation_produite,
-    production.statut AS statut_production,
-    commandes.date_commande AS date_commande,
-    commandes.statut AS statut_commande,
-    client.raison_sociale AS nom_client,
-    client.segment AS segment_client,
-    client.pays AS pays_client
+    formulation.nom_formulation AS formulation_nom
+        COMMENT = 'Nom de la formulation',
+    formulation.type_de_produit AS type_produit
+        COMMENT = 'Type: CARAMEL, AROME, FOURRAGE, NAPPAGE',
+    formulation.client_de_la_formulation AS client_cible
+        COMMENT = 'Client cible de la formulation',
+    formulation.niveau_de_risque AS niveau_risque_global
+        COMMENT = 'CRITIQUE, ELEVE, MOYEN ou FAIBLE',
+    formulation.ingredients_menaces AS ingredients_a_risque
+        COMMENT = 'Liste des ingredients avec score de risque superieur a 50',
+    risque.nom_ingredient AS ingredient_nom
+        COMMENT = 'Nom de la matiere premiere',
+    risque.famille_ingredient AS famille
+        COMMENT = 'Famille: VANILLE, CACAO, SUCRE, LAITIER, FRUIT, etc',
+    risque.origine_ingredient AS origine
+        COMMENT = 'Pays d origine de la matiere premiere',
+    risque.nom_fournisseur AS fournisseur_nom
+        COMMENT = 'Raison sociale du fournisseur',
+    risque.pays_du_fournisseur AS fournisseur_pays
+        COMMENT = 'Pays du fournisseur',
+    risque.niveau_risque_fournisseur AS risque_fournisseur
+        COMMENT = 'Classification du risque fournisseur',
+    production.date_de_production AS date_debut
+        COMMENT = 'Date de debut de production',
+    production.statut_de_production AS statut
+        COMMENT = 'Statut de l ordre de production',
+    production.ligne AS ligne_production
+        COMMENT = 'Ligne de production utilisee',
+    client.nom_client AS raison_sociale
+        COMMENT = 'Raison sociale du client',
+    client.segment_client AS segment
+        COMMENT = 'Segment industriel du client',
+    client.pays_client AS pays
+        COMMENT = 'Pays du client'
 )
 METRICS (
-    formulation.total_ca AS SUM(chiffre_affaires_12m),
-    formulation.nb_formulations_a_risque AS COUNT_IF(score_risque_max > 50),
-    risque.moyenne_risque AS AVG(score_risque_ingredient),
-    stock.valeur_stock_totale AS SUM(valeur_stock),
-    production.production_totale_kg AS SUM(production_kg),
-    production.rendement_moyen AS AVG(rendement_production),
-    commandes.ca_total AS SUM(montant_commande),
-    commandes.volume_total_kg AS SUM(commande_kg)
+    risque.risque_moyen AS AVG(risque.score_risque_ingredient)
+        COMMENT = 'Score de risque moyen sur les ingredients',
+    risque.risque_maximum AS MAX(risque.score_risque_ingredient)
+        COMMENT = 'Score de risque maximum',
+    risque.nb_ingredients_critiques AS COUNT(CASE WHEN risque.score_risque_ingredient > 50 THEN 1 END)
+        COMMENT = 'Nombre d ingredients avec un score de risque superieur a 50',
+    production.production_totale_kg AS SUM(production.quantite)
+        COMMENT = 'Volume total produit en kg',
+    production.rendement_moyen AS AVG(production.rendement)
+        COMMENT = 'Rendement moyen de production',
+    production.nb_ordres AS COUNT(production.production_id)
+        COMMENT = 'Nombre d ordres de production',
+    formulation.ca_total AS SUM(formulation.chiffre_affaires)
+        COMMENT = 'Chiffre affaires total sur 12 mois'
 )
-COMMENT = 'Vue semantique Alpine Flavors - analyse des formulations, risques supply chain, stocks et production. Permet les requetes en langage naturel sur les donnees harmonisees de la division aromes et caramels.';
+COMMENT = 'Vue semantique Alpine Flavors - analyse des formulations, risques supply chain et production pour la division aromes et caramels. Permet les requetes en langage naturel en francais.';
+
+-- Verify it works
+SELECT * FROM SEMANTIC_VIEW(
+    SV_FLAVORS_ANALYTICS
+    DIMENSIONS risque.nom_ingredient, risque.nom_fournisseur
+    METRICS risque.risque_moyen
+)
+ORDER BY risque_moyen DESC
+LIMIT 5;
 
 -- ============================================================================
 -- CORTEX SEARCH SERVICE: Formulation documentation
 -- ============================================================================
-USE SCHEMA FLAVORS_AGENTS;
+USE SCHEMA ALPINE_ICED.FLAVORS_AGENTS;
 
--- Create a search-ready table combining formulation details + lab notes
 CREATE OR REPLACE TABLE FORMULATION_DOCS AS
 SELECT
     f.cd_form AS formulation_id,
     f.nom_formule AS titre,
-    f.type_prod || ' - ' || COALESCE(f.sous_type, '') AS categorie,
+    f.type_prod || CASE WHEN f.sous_type IS NOT NULL THEN ' - ' || f.sous_type ELSE '' END AS categorie,
     f.client_cible,
     f.responsable_rd,
     f.statut,
-    f.notes AS description,
-    -- Composition as text
-    (SELECT LISTAGG(
-        c2.cd_ing || ' (' || c2.role_fonctionnel || ', ' || c2.pct_nominal || '%' ||
-        CASE WHEN c2.substituable THEN ', substituable' ELSE '' END || ')', '; '
-     ) WITHIN GROUP (ORDER BY c2.ordre_ajout)
-     FROM RAW_MARIADB.COMPOSITION c2
-     WHERE c2.cd_form = f.cd_form
-    ) AS composition_detail,
-    -- Lab results as text
-    (SELECT LISTAGG(
-        r2.type_test || ' (' || r2.dt_test::STRING || '): ' || r2.score_sensoriel::STRING ||
-        CASE WHEN r2.notes_degustation IS NOT NULL THEN ' - ' || r2.notes_degustation ELSE '' END, ' | '
-     ) WITHIN GROUP (ORDER BY r2.dt_test DESC)
-     FROM RAW_MARIADB.RESULTAT_LABO r2
-     WHERE r2.cd_form = f.cd_form AND r2.validee = TRUE
-    ) AS resultats_labo,
-    -- Full searchable text
-    f.nom_formule || ' ' || COALESCE(f.notes, '') || ' ' ||
-    COALESCE(f.client_cible, '') || ' ' || f.type_prod || ' ' ||
-    COALESCE(f.sous_type, '') AS texte_recherche
-FROM RAW_MARIADB.FORMULE f;
+    COALESCE(f.notes, '') AS description,
+    -- Composition as searchable text
+    COALESCE((
+        SELECT LISTAGG(
+            i.libelle || ' (' || c.role_fonctionnel || ', ' || c.pct_nominal || '%' ||
+            CASE WHEN c.substituable THEN ', substituable' ELSE '' END || ')', '; '
+        ) WITHIN GROUP (ORDER BY c.ordre_ajout)
+        FROM ALPINE_ICED.RAW_MARIADB.COMPOSITION c
+        LEFT JOIN ALPINE_ICED.RAW_SQLSERVER.INGREDIENT i ON c.cd_ing = i.code_ingredient
+        WHERE c.cd_form = f.cd_form
+    ), '') AS composition_detail,
+    -- Lab results as searchable text
+    COALESCE((
+        SELECT LISTAGG(
+            r.type_test || ' (' || r.dt_test::STRING || '): note ' || r.score_sensoriel::STRING ||
+            CASE WHEN r.notes_degustation IS NOT NULL THEN ' - ' || r.notes_degustation ELSE '' END, ' | '
+        ) WITHIN GROUP (ORDER BY r.dt_test DESC)
+        FROM ALPINE_ICED.RAW_MARIADB.RESULTAT_LABO r
+        WHERE r.cd_form = f.cd_form AND r.validee = TRUE
+    ), '') AS resultats_labo,
+    -- Concatenated field for the search index
+    f.nom_formule || ' | ' || f.type_prod || ' | ' || COALESCE(f.sous_type, '') || ' | ' ||
+    COALESCE(f.client_cible, '') || ' | ' || COALESCE(f.notes, '') || ' | ' ||
+    COALESCE(f.responsable_rd, '') AS texte_recherche
+FROM ALPINE_ICED.RAW_MARIADB.FORMULE f;
 
--- Create Cortex Search service
 CREATE OR REPLACE CORTEX SEARCH SERVICE CSS_FORMULATION_DOCS
     ON texte_recherche
     ATTRIBUTES titre, categorie, client_cible, statut
-    WAREHOUSE = ALPINE_ICED_WH
+    WAREHOUSE = COMPUTE_WH
     TARGET_LAG = '1 hour'
     COMMENT = 'Recherche dans la documentation des formulations Alpine Flavors'
 AS (
     SELECT
-        formulation_id,
-        titre,
-        categorie,
-        client_cible,
-        statut,
-        description,
-        composition_detail,
-        resultats_labo,
-        texte_recherche
-    FROM FLAVORS_AGENTS.FORMULATION_DOCS
+        formulation_id, titre, categorie, client_cible, statut,
+        description, composition_detail, resultats_labo, texte_recherche
+    FROM ALPINE_ICED.FLAVORS_AGENTS.FORMULATION_DOCS
 );
 
 -- ============================================================================
 -- CORTEX AGENT
 -- ============================================================================
-
-CREATE OR REPLACE CORTEX AGENT ALPINE_FLAVORS_AGENT
-    COMMENT = 'Agent intelligence formulation et supply chain - Alpine Flavors'
-    MODEL = 'claude-3-5-sonnet'
-    TOOLS = (
-        SEMANTIC_VIEW_TOOL(
-            SEMANTIC_VIEW => 'ALPINE_ICED.FLAVORS_CONSUMPTION.SV_FLAVORS_ANALYTICS'
-        ),
-        CORTEX_SEARCH_TOOL(
-            CORTEX_SEARCH_SERVICE => 'ALPINE_ICED.FLAVORS_AGENTS.CSS_FORMULATION_DOCS',
-            MAX_RESULTS => 5,
-            TITLE_COLUMN => 'titre',
-            ID_COLUMN => 'formulation_id'
-        )
-    )
-    SYSTEM_PROMPT = '
-Tu es l''assistant intelligence formulation d''Alpine Flavors, la division aromes et caramels du groupe Alpine Iced Bakes.
-
-Ton role est d''aider les equipes R&D, achats et direction a comprendre:
-- Les risques supply chain sur les matieres premieres (saisonnalite, volatilite des prix, fiabilite fournisseurs)
-- L''exposition des formulations actives aux ruptures ou hausses de prix
-- L''etat des stocks et la rotation des ingredients
-- La performance de production et le pipeline commercial
-
-Reponds toujours en francais.
-Quand tu analyses un risque, cite les formulations concernees, les fournisseurs impliques et le chiffre d''affaires expose.
-Si on te demande des alternatives, propose des ingredients substituables en te basant sur les groupes de substitution des compositions.
-Sois precis sur les chiffres et cite tes sources (table ou document).
-';
-
--- ============================================================================
--- Example queries for demo
--- ============================================================================
+-- Note: agent syntax varies by account/version. If CREATE AGENT is unavailable,
+-- create the agent through Snowsight UI (AI & ML > Agents) using:
+--   - Tool 1: Cortex Analyst on ALPINE_ICED.FLAVORS_CONSUMPTION.SV_FLAVORS_ANALYTICS
+--   - Tool 2: Cortex Search on ALPINE_ICED.FLAVORS_AGENTS.CSS_FORMULATION_DOCS
+--   - System prompt: see below
 
 /*
--- Act 1 (WHAT): Cross-source insight
-"Quelles formulations actives sont menacees par la hausse du prix de la vanille au T4 ?"
+SYSTEM PROMPT (a coller dans l'UI si necessaire):
 
--- Act 2 (WHY): Drill-down
-"Quel fournisseur de vanille est le plus expose et quels clients sont concernes ?"
+Tu es l'assistant intelligence formulation d'Alpine Flavors, la division aromes et
+caramels du groupe Alpine Iced Bakes.
 
--- Act 3 (HOW + ACTION): Recommendation
-"Propose des alternatives de reformulation pour reduire notre dependance a la vanille Madagascar et redige un brief pour le responsable achats"
+Ton role est d'aider les equipes R&D, achats et direction a comprendre :
+- Les risques supply chain sur les matieres premieres (saisonnalite, volatilite des
+  prix, fiabilite des fournisseurs)
+- L'exposition des formulations actives aux ruptures ou hausses de prix
+- L'etat des stocks et la rotation des ingredients
+- La performance de production et le pipeline commercial
+
+Regles :
+- Reponds toujours en francais.
+- Quand tu analyses un risque, cite les formulations concernees, les fournisseurs
+  impliques et le chiffre d'affaires expose.
+- Si on te demande des alternatives, propose des ingredients substituables en te
+  basant sur les groupes de substitution des compositions.
+- Sois precis sur les chiffres et cite tes sources (table ou document).
+*/
+
+-- ============================================================================
+-- QUESTIONS DE DEMO (arc en trois actes)
+-- ============================================================================
+/*
+ACTE 1 - WHAT (insight cross-source) :
+  "Quelles formulations actives sont menacees par la hausse du prix de la vanille ?"
+  Attendu : Arome Vanille Premium (Danone, 98K EUR), Caramel Vanille Bourbon
+  (Haagen-Dazs, 24.7K EUR), Caramel Beurre Sale (Saint-Michel, 36.4K EUR)...
+  Total expose : ~174K EUR
+
+ACTE 2 - WHY (drill-down) :
+  "Quel fournisseur de vanille est le plus expose et quels clients sont concernes ?"
+  Attendu : Tahiti Vanilla Cooperative (score 75, delai 60j, fiabilite 6.5/10) et
+  Vanilles de Madagascar (score 60, present dans 5 formulations)
+
+ACTE 3 - HOW + ACTION (recommandation + action MCP) :
+  "Propose des alternatives de reformulation pour reduire notre dependance a la
+   vanille et redige un brief pour le responsable achats"
+  Attendu : proposer ING030 (arome vanille WONF, substituable groupe VANILLE_ALT),
+  diversifier vers Madagascar, puis generer le brief via MCP (email / Google Doc)
 */
