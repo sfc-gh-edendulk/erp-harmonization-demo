@@ -19,7 +19,7 @@ CREATE STAGE IF NOT EXISTS STREAMLIT_STAGE
 -- Etape 2 : Uploader les fichiers (depuis le terminal, pas SQL)
 -- ============================================================================
 /*
-Depuis metarom/streamlit/ :
+Depuis alpine_flavors/streamlit/ :
 
     snow stage copy flavors_dashboard.py \
         @ALPINE_ICED.FLAVORS_CONSUMPTION.STREAMLIT_STAGE/flavors \
@@ -43,7 +43,7 @@ CREATE OR REPLACE STREAMLIT FLAVORS_DASHBOARD
     MAIN_FILE = 'flavors_dashboard.py'
     QUERY_WAREHOUSE = COMPUTE_WH
     TITLE = 'Alpine Flavors - Pilotage Operations'
-    COMMENT = 'Tableau de bord operations division Aromes et Caramels - demo Metarom';
+    COMMENT = 'Tableau de bord operations division Aromes et Caramels';
 
 -- ============================================================================
 -- Etape 4 : Droits d'acces

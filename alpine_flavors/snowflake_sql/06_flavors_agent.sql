@@ -12,7 +12,7 @@
 
 CREATE OR REPLACE AGENT SNOWFLAKE_INTELLIGENCE.AGENTS.ALPINE_FLAVORS_AGENT
 WITH PROFILE='{"display_name":"Alpine Flavors - Intelligence Formulation","avatar":"WorkAgentIcon","color":"Blue"}'
-COMMENT = 'Agent intelligence formulation et supply chain pour la division Aromes & Caramels (demo Metarom). Croise R&D (MariaDB), production/achats (SQL Server) et commercial (ERP JSON).'
+COMMENT = 'Agent intelligence formulation et supply chain pour la division Aromes & Caramels. Croise R&D (MariaDB), production/achats (SQL Server) et commercial (ERP JSON).'
 FROM SPECIFICATION $$
 {
   "models": { "orchestration": "auto" },

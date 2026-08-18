@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Alpine Flavors Division: Schema Setup
 -- ============================================================================
--- Creates three source schemas mimicking Metarom's actual legacy stack:
+-- Creates three source schemas mimicking a typical legacy stack:
 --   RAW_SQLSERVER  -> Production (French snake_case)
 --   RAW_MARIADB    -> R&D Formulations (abbreviated French, inconsistent)
 --   RAW_ERP_JSON   -> Commercial ERP (JSON/VARIANT, camelCase)

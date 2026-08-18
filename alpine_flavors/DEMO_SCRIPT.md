@@ -2,15 +2,17 @@
 
 ## Contexte
 
-Cette demo s'adresse a Metarom (CIO: Solange Pieters) dans le cadre de la presentation Snowflake + dbt du 24 septembre. Elle illustre comment Snowflake resout leurs problemes concrets :
+Cette demo s'adresse a un industriel agroalimentaire dont le SI presente les symptomes suivants :
 - ETL maison dysfonctionnel, 1 personne a temps plein sur les flux
 - KPIs dans les mauvaises bases, double maintenance
 - Aucune visibilite supply chain en temps reel
 - Pas de BI operationnelle
 
+Adaptez les noms de clients et les volumes si le contexte le justifie.
+
 ## Personnages
 
-- **Alpine Flavors** : division aromes et caramels du groupe Alpine Iced Bakes (calque de Metarom)
+- **Alpine Flavors** : division aromes et caramels du groupe Alpine Iced Bakes
 - **3 systemes legacy** : SQL Server (production), MariaDB (R&D), ERP JSON (commercial)
 - **Agent IA** : l'assistant intelligence formulation
 
