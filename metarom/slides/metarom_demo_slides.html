@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="snowflake-source" content="cortex-agent-authored" />
+  <title>Alpine Flavors - Consolider, Anticiper, Innover</title>
+  <script type="application/json" id="snowflake-report-metadata">
+  {
+    "generated": "2026-08-18",
+    "intent": "Deck de presentation Snowflake pour Metarom - demo Alpine Flavors",
+    "sections": []
+  }
+  </script>
+  <style>
+    :root { color-scheme: light dark; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: light-dark(#1e293b, #e2e8f0);
+      background: light-dark(#ffffff, #0f172a);
+    }
+    .slide {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(24px, 6vw, 80px);
+      border-bottom: 1px solid light-dark(#e2e8f0, #334155);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; margin-bottom: 0.5em; color: light-dark(#0f172a, #f8fafc); }
+    h2 { font-size: clamp(1.5rem, 3.5vw, 2.5rem); font-weight: 600; margin-bottom: 0.75em; color: light-dark(#1e40af, #60a5fa); }
+    h3 { font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-weight: 600; margin-bottom: 0.5em; color: light-dark(#1e293b, #cbd5e1); }
+    p, li { font-size: clamp(1rem, 2vw, 1.25rem); line-height: 1.6; margin-bottom: 0.5em; }
+    ul { list-style: none; padding-left: 0; }
+    ul li::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: light-dark(#2563eb, #60a5fa); margin-right: 12px; vertical-align: middle; }
+    .subtitle { font-size: clamp(1.1rem, 2.5vw, 1.5rem); color: light-dark(#64748b, #94a3b8); margin-bottom: 1.5em; }
+    .highlight { color: light-dark(#2563eb, #60a5fa); font-weight: 600; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 24px; }
+    .card {
+      background: light-dark(#f8fafc, #1e293b);
+      border: 1px solid light-dark(#e2e8f0, #334155);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .card h3 { margin-bottom: 12px; }
+    .big-number { font-size: 2.5rem; font-weight: 700; color: light-dark(#dc2626, #f87171); }
+    .big-number.green { color: light-dark(#16a34a, #4ade80); }
+    .big-number.blue { color: light-dark(#2563eb, #60a5fa); }
+    .architecture {
+      background: light-dark(#f1f5f9, #1e293b);
+      border-radius: 12px;
+      padding: 32px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    .flow-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; margin: 16px 0; }
+    .flow-box {
+      background: light-dark(#ffffff, #0f172a);
+      border: 2px solid light-dark(#2563eb, #60a5fa);
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .flow-box.source { border-color: light-dark(#dc2626, #f87171); color: light-dark(#dc2626, #f87171); }
+    .flow-box.snow { border-color: light-dark(#2563eb, #60a5fa); background: light-dark(#eff6ff, #1e3a5f); }
+    .flow-arrow { font-size: 1.5rem; color: light-dark(#94a3b8, #64748b); }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { border: 1px solid light-dark(#e2e8f0, #334155); padding: 10px 14px; text-align: left; }
+    th { background: light-dark(#f1f5f9, #1e293b); font-weight: 600; }
+    .quote {
+      border-left: 4px solid light-dark(#2563eb, #60a5fa);
+      padding-left: 20px;
+      font-style: italic;
+      margin: 24px 0;
+      color: light-dark(#475569, #94a3b8);
+    }
+    img, svg { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+
+<!-- SLIDE 1: Title -->
+<section class="slide">
+  <h1>Alpine Flavors</h1>
+  <p class="subtitle">Consolider - Anticiper - Innover</p>
+  <p>Snowflake comme plateforme data unifiee pour la division Aromes & Caramels</p>
+  <p style="margin-top: 2em; color: light-dark(#94a3b8, #64748b); font-size: 0.9rem;">Septembre 2026</p>
+</section>
+
+<!-- SLIDE 2: The Challenge -->
+<section class="slide">
+  <h2>Le defi : 3 systemes, 0 orchestration</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h3>SQL Server</h3>
+      <p>Production, stocks, mouvements</p>
+      <p style="font-size: 0.85rem; color: light-dark(#64748b, #94a3b8);">snake_case francais</p>
+    </div>
+    <div class="card">
+      <h3>MariaDB</h3>
+      <p>R&D, formulations, resultats labo</p>
+      <p style="font-size: 0.85rem; color: light-dark(#64748b, #94a3b8);">Abreviations incoherentes</p>
+    </div>
+    <div class="card">
+      <h3>ERP JSON</h3>
+      <p>Commandes, clients, factures</p>
+      <p style="font-size: 0.85rem; color: light-dark(#64748b, #94a3b8);">camelCase, objets imbriques</p>
+    </div>
+  </div>
+  <div class="grid-3" style="margin-top: 32px;">
+    <div class="card" style="text-align: center;">
+      <div class="big-number">1</div>
+      <p>personne a temps plein sur les flux</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="big-number">0</div>
+      <p>KPI operationnel en temps reel</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="big-number">2x</div>
+      <p>maintenance des donnees (shadow IT)</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: Target Architecture -->
+<section class="slide">
+  <h2>Architecture cible</h2>
+  <div class="architecture">
+    <div class="flow-row">
+      <div class="flow-box source">SQL Server</div>
+      <div class="flow-box source">MariaDB</div>
+      <div class="flow-box source">ERP JSON</div>
+      <div class="flow-box source">SFDC</div>
+    </div>
+    <div class="flow-row"><span class="flow-arrow">&#8595;</span></div>
+    <div class="flow-row">
+      <div class="flow-box snow">Openflow (CDC natif)</div>
+    </div>
+    <div class="flow-row"><span class="flow-arrow">&#8595;</span></div>
+    <div class="flow-row">
+      <div class="flow-box snow">Snowflake</div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-box">Dynamic Tables</div>
+      <div class="flow-box">dbt (CI/CD)</div>
+    </div>
+    <div class="flow-row"><span class="flow-arrow">&#8595;</span></div>
+    <div class="flow-row">
+      <div class="flow-box snow">Cortex Agent</div>
+      <div class="flow-box snow">Streamlit Dashboard</div>
+      <div class="flow-box snow">Cortex Analyst</div>
+    </div>
+  </div>
+  <p style="margin-top: 16px; font-size: 0.9rem;">Zero infrastructure a gerer. Zero ETL maison. Zero batch du weekend.</p>
+</section>
+
+<!-- SLIDE 4: Act 1 - Consolider -->
+<section class="slide">
+  <h2>Acte 1 : Consolider</h2>
+  <p class="subtitle">Dynamic Tables + dbt : zero-orchestration ET workflow ingenierie</p>
+  <ul>
+    <li><span class="highlight">Dynamic Tables</span> : definir la cible, Snowflake gere le rafraichissement</li>
+    <li><span class="highlight">dbt</span> : version control, tests automatises, documentation, CI/CD</li>
+    <li>Les deux produisent le meme resultat : un modele unifie, propre, en temps reel</li>
+  </ul>
+  <div class="grid-3" style="margin-top: 24px;">
+    <div class="card">
+      <h3>Avant</h3>
+      <p>3 semaines de reconciliation par trimestre</p>
+      <p>KPIs dans les mauvaises bases</p>
+      <p>1 ETP sur les flux</p>
+    </div>
+    <div class="card" style="border-color: light-dark(#16a34a, #4ade80);">
+      <h3>Apres</h3>
+      <p>Rafraichissement automatique en continu</p>
+      <p>Un modele, une verite</p>
+      <p>L'ETP passe sur l'analyse</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: Act 2 - Anticiper -->
+<section class="slide">
+  <h2>Acte 2 : Anticiper</h2>
+  <p class="subtitle">Risque supply chain, saisonnalite, prediction des ruptures</p>
+  <ul>
+    <li>Score de risque par ingredient (0-100) : fiabilite fournisseur + volatilite prix + delai + exposition</li>
+    <li>Courbes de saisonnalite : vanille (+40% au T4), framboise (pic ete), agrumes (pic hiver)</li>
+    <li>Rotation des stocks : detection des ruptures imminentes et des surstocks</li>
+  </ul>
+  <div class="quote">
+    "La framboise est en saison courte. Si le fournisseur a un probleme, on n'a aucune visibilite avant la rupture."
+  </div>
+  <div class="grid-3">
+    <div class="card" style="text-align: center;">
+      <div class="big-number blue">72</div>
+      <p>Score risque vanille Madagascar (T4)</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="big-number">+35%</div>
+      <p>Hausse prix vanille oct-dec</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="big-number green">14</div>
+      <p>Formulations concernees</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: Act 3 - Innover -->
+<section class="slide">
+  <h2>Acte 3 : Innover</h2>
+  <p class="subtitle">Agent IA pour l'intelligence formulation et la prise de decision</p>
+  <div class="card" style="margin-top: 24px; background: light-dark(#eff6ff, #1e3a5f);">
+    <h3>Conversation avec l'agent</h3>
+    <p style="font-weight: 600; margin-top: 12px;">Utilisateur :</p>
+    <p>"Quelles formulations actives sont menacees par la hausse du prix de la vanille au T4 ?"</p>
+    <p style="font-weight: 600; margin-top: 12px;">Agent :</p>
+    <p>"14 formulations actives utilisent de la vanille Madagascar ou Tahiti. Les plus exposees sont le Caramel Vanille Bourbon (CA: 80K EUR/an, 8% de vanille) et l'Arome Vanille Premium (CA: 56K EUR, 40% de vanille). Le fournisseur FRN001 (Vanilles de Madagascar) concentre 70% de l'approvisionnement..."</p>
+    <p style="font-weight: 600; margin-top: 12px;">Utilisateur :</p>
+    <p>"Propose des alternatives et redige un brief pour le responsable achats"</p>
+  </div>
+</section>
+
+<!-- SLIDE 7: Dashboard -->
+<section class="slide">
+  <h2>Demo : Tableau de bord operationnel</h2>
+  <p class="subtitle">Les KPIs qui n'existaient pas hier</p>
+  <div class="grid-3">
+    <div class="card" style="text-align: center;">
+      <div class="big-number blue">18</div>
+      <p>Formulations actives</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="big-number">5</div>
+      <p>Ingredients en rupture imminente</p>
+    </div>
+    <div class="card" style="text-align: center;">
+      <div class="big-number green">94.2%</div>
+      <p>Rendement production moyen</p>
+    </div>
+  </div>
+  <div class="table-wrap" style="margin-top: 24px;">
+    <table>
+      <thead><tr><th>Onglet</th><th>Contenu</th></tr></thead>
+      <tbody>
+        <tr><td>Vue d'ensemble</td><td>KPIs globaux, formulations les plus exposees</td></tr>
+        <tr><td>Risque Supply Chain</td><td>Heatmap ingredients, score de risque, volatilite</td></tr>
+        <tr><td>Rotation des Stocks</td><td>Couverture, peremptions, surstocks</td></tr>
+        <tr><td>Performance Fournisseurs</td><td>Fiabilite, delais, classement</td></tr>
+        <tr><td>Pipeline R&D</td><td>Statut formulations, resultats labo</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SLIDE 8: Agent conversation -->
+<section class="slide">
+  <h2>Demo : Agent en action</h2>
+  <p class="subtitle">Intelligence artificielle appliquee a votre metier</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Ce que ca prouve</th></tr></thead>
+      <tbody>
+        <tr><td>"Quelles formulations sont menacees par la vanille T4 ?"</td><td>Croise R&D + achats + marche (3 systemes)</td></tr>
+        <tr><td>"Quel fournisseur est le plus expose ?"</td><td>L'agent raisonne, pas juste cherche</td></tr>
+        <tr><td>"Propose alternatives + envoie brief achats"</td><td>Snowflake agit, pas seulement analyse</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul style="margin-top: 24px;">
+    <li>L'agent connait vos formulations, vos fournisseurs, vos stocks</li>
+    <li>Il repond en francais, cite ses sources, propose des actions</li>
+    <li>Il respecte les permissions : chaque equipe ne voit que ses donnees</li>
+  </ul>
+</section>
+
+<!-- SLIDE 9: ROI -->
+<section class="slide">
+  <h2>ROI attendu</h2>
+  <div class="grid-3">
+    <div class="card">
+      <h3>Temps libere</h3>
+      <div class="big-number green">1 ETP</div>
+      <p>Plus de maintenance ETL manuelle</p>
+    </div>
+    <div class="card">
+      <h3>Reconciliation</h3>
+      <div class="big-number green">0 j</div>
+      <p>Contre 3 semaines/trimestre</p>
+    </div>
+    <div class="card">
+      <h3>Visibilite</h3>
+      <div class="big-number blue">Temps reel</div>
+      <p>KPIs, stocks, risques a jour en permanence</p>
+    </div>
+  </div>
+  <ul style="margin-top: 32px;">
+    <li>Anticipation des ruptures supply chain avant qu'elles impactent la production</li>
+    <li>Decision achats basee sur des donnees, pas sur l'intuition</li>
+    <li>Acceleration R&D : identifier les reformulations possibles en secondes, pas en jours</li>
+    <li>Scalable : quand l'entreprise grandit, la plateforme grandit avec</li>
+  </ul>
+</section>
+
+<!-- SLIDE 10: Next Steps -->
+<section class="slide">
+  <h2>Prochaines etapes</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Phase</th><th>Objectif</th></tr></thead>
+      <tbody>
+        <tr><td>Phase 1</td><td>Connexion SQL Server + MariaDB via Openflow, modele unifie</td></tr>
+        <tr><td>Phase 2</td><td>Dashboard operationnel + alertes supply chain</td></tr>
+        <tr><td>Phase 3</td><td>Agent IA + integration Salesforce + ERP JSON</td></tr>
+        <tr><td>Continu</td><td>Montee en charge avec les 2 data engineers (dbt, CI/CD, tests)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top: 32px; background: light-dark(#f0fdf4, #14532d); border-color: light-dark(#16a34a, #4ade80);">
+    <h3>Pourquoi Snowflake</h3>
+    <ul>
+      <li>Une seule plateforme : ingestion, transformation, IA, dashboards</li>
+      <li>Scalable avec vos applications (critere de choix)</li>
+      <li>Maitrise de vos donnees qui transitent (critere de choix)</li>
+      <li>Vraie plateforme data, pas un assemblage best-of-breed (critere de choix)</li>
+    </ul>
+  </div>
+</section>
+
+</body>
+</html>

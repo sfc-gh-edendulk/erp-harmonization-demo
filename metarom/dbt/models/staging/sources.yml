@@ -1,0 +1,48 @@
+version: 2
+
+sources:
+  - name: sqlserver
+    description: "Production system (SQL Server on-prem)"
+    database: "{{ var('database') }}"
+    schema: "{{ var('schema_sqlserver') }}"
+    tables:
+      - name: INGREDIENT
+        description: "Raw materials master"
+      - name: FOURNISSEUR
+        description: "Supplier master"
+      - name: ORDRE_PRODUCTION
+        description: "Production orders"
+      - name: STOCK_MOUVEMENT
+        description: "Inventory movements"
+      - name: INVENTAIRE
+        description: "Current stock levels"
+      - name: MACHINE_PROD
+        description: "Production equipment"
+
+  - name: mariadb
+    description: "R&D formulation system (MariaDB on-prem)"
+    database: "{{ var('database') }}"
+    schema: "{{ var('schema_mariadb') }}"
+    tables:
+      - name: FORMULE
+        description: "Formulation recipes"
+      - name: COMPOSITION
+        description: "Recipe line items (ingredient proportions)"
+      - name: INGREDIENT_SPEC
+        description: "R&D ingredient specifications"
+      - name: RESULTAT_LABO
+        description: "Lab test results"
+      - name: PRIX_MARCHE
+        description: "Market price indices with seasonality"
+
+  - name: erp_json
+    description: "Commercial ERP (JSON API)"
+    database: "{{ var('database') }}"
+    schema: "{{ var('schema_erp_json') }}"
+    tables:
+      - name: CLIENT
+        description: "Customer master (JSON)"
+      - name: COMMANDE_CLIENT
+        description: "Customer orders with nested line items (JSON)"
+      - name: FACTURE
+        description: "Invoices (JSON)"

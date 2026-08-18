@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: stg_sqlserver__ingredient
+    description: "Ingredients from SQL Server production system"
+    columns:
+      - name: ingredient_id
+        tests: [unique, not_null]
+
+  - name: stg_sqlserver__fournisseur
+    description: "Suppliers from SQL Server"
+    columns:
+      - name: supplier_id
+        tests: [unique, not_null]
+
+  - name: stg_sqlserver__ordre_production
+    description: "Production orders"
+    columns:
+      - name: production_id
+        tests: [unique, not_null]
+
+  - name: stg_mariadb__formule
+    description: "Formulation recipes from MariaDB R&D"
+    columns:
+      - name: formulation_id
+        tests: [unique, not_null]
+      - name: statut
+        tests:
+          - accepted_values:
+              values: ['ACTIVE', 'EN_TEST', 'ARCHIVE']
+
+  - name: stg_erp_json__client
+    description: "Clients from JSON ERP"
+    columns:
+      - name: client_id
+        tests: [unique, not_null]
+
+  - name: dim_ingredient
+    description: "Unified ingredient dimension with R&D enrichment"
+    columns:
+      - name: ingredient_id
+        tests: [unique, not_null]
+
+  - name: dim_fournisseur
+    description: "Supplier dimension with risk classification"
+    columns:
+      - name: supplier_id
+        tests: [unique, not_null]
+      - name: niveau_risque
+        tests:
+          - accepted_values:
+              values: ['CRITIQUE', 'ELEVE', 'MOYEN', 'FAIBLE']
+
+  - name: dim_formulation
+    description: "Formulation dimension with composition stats and lab results"
+    columns:
+      - name: formulation_id
+        tests: [unique, not_null]
+
+  - name: agg_supply_risk
+    description: "Supply chain risk scoring per ingredient"
+    columns:
+      - name: ingredient_id
+        tests: [unique, not_null]
+      - name: score_risque
+        description: "Risk score 0-100 based on supplier reliability, price volatility, lead time, and formulation exposure"
